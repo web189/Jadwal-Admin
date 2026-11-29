@@ -50,3 +50,13 @@ Hasil uji: halaman terbuka normal tanpa internet (jadwal, Petugas hari ini, font
 - File baru offline-plus.js: (1) prefetch data jadwal minggu -2..+4 saat online agar bisa dibuka offline; (2) cek versi otomatis begitu online kembali (perbaikan celah: update yang terbit saat Anda offline sebelumnya tidak terdeteksi); (3) penanda "Siap dipakai tanpa internet" sekali; (4) peringatan penyimpanan hampir penuh.
 - jd.js: daftar pantauan update diperluas ke semua file tema & offline-plus.js.
 - Catatan: perubahan data (tulis) saat offline sudah antre otomatis (OfflineSync) dan dikirim saat online — tidak diubah.
+
+## v31 — Rotasi 6 orang (mulai Week 49) + Tema Terang baru
+- jd.js: mulai Week 49 semua 6 admin (termasuk RIAN ARSYANSYAH) ikut berotasi. Pola baru `basePattern49`, urutan putaran: M DAUD → KAMIL → RANDHIKA → RIAN → BUDIYANSAH → RIKI (tiap minggu naik satu baris). Week 48 ke bawah tidak berubah. Week 49 sama persis dengan gambar Excel.
+- Override urutan rotasi (menu KA Gudang) untuk Week ≥ 49 kini memakai 6 nama.
+- File baru `tema-terang.css` (dimuat paling akhir, hanya aktif di tema terang): latar datar lembut, kartu putih bergaris tipis, bayangan kecil (blur ≤ 10px), tabel zebra + hover, kartu shift berwarna lembut, kartu ringkasan bertint. Tanpa blur/backdrop-filter. Aman Windows 7.
+- sw.js VERSION v31terang01; daftar file di sw.js, jd.js, offline-plus.js ditambah tema-terang.css.
+- Kembali ke v30: hapus <link> tema-terang.css di index.html.
+
+## v32 — Tema Terang dirombak
+- tema-terang.css ditulis ulang: header kolom "hari ini" berwarna aksen, chip P/S/M jenuh & timbul, OFF/Cuti lembut, kotak hari libur dirapikan (tanpa jarak aneh), nav bawah aktif berwarna aksen, kartu ringkasan & petugas bertint. Tetap tanpa blur (aman Windows 7). VERSION sw.js v32terang01.

@@ -1,0 +1,126 @@
+/* ==========================================================================
+   TEMA TERANG v32 — aktif hanya saat tema terang (body.formal-theme). Dimuat PALING AKHIR.
+   Desain: latar biru-lavender lembut, kartu putih bersudut besar, header tabel hari ini
+   berwarna aksen, chip shift "timbul" (tanpa blur), kartu shift berwarna lembut.
+   Ringan untuk Windows 7 / Chrome 109: tanpa blur/backdrop-filter, bayangan kecil (blur <= 10px).
+   Hapus <link> tema-terang.css di index.html untuk kembali ke v30.
+   ========================================================================== */
+
+/* 1. TOKEN & LATAR */
+html:root:root:root:root body.pro26.nova.formal-theme {
+  --bg:#f3f5fc; --surface:#fff; --surface-2:#f6f8fe; --border:#e2e7f4; --border-strong:#c8d1e8;
+  --accent:#4f46e5; --accent-strong:#3730a3; --accent-dim:rgba(79,70,229,.10);
+  --text:#0f172a; --text-dim:#475569; --text-faint:#8391ad;
+  --lt-sh:0 1px 2px rgba(30,41,90,.07),0 3px 9px rgba(30,41,90,.06);
+  --lt-sh-up:0 2px 4px rgba(30,41,90,.09),0 6px 10px rgba(30,41,90,.07);
+  --nv-panel:#fff; --nv-shadow:var(--lt-sh); --shadow-sm:0 1px 2px rgba(30,41,90,.08); --shadow-md:var(--lt-sh-up); --nv-mesh:none;
+  --lt-p:#12a06a; --lt-p2:#0d8657; --lt-s:#ee8a1f; --lt-s2:#cf6f0a; --lt-m:#6a4ae0; --lt-m2:#5236c4;
+  background-color:var(--bg) !important;
+  background-image:linear-gradient(180deg,#d9e1ff 0,#e9edfd 170px,#f3f5fc 340px) !important;
+  background-repeat:no-repeat !important; background-size:100% 340px !important;
+}
+
+/* 2. PANEL */
+html:root:root:root:root body.pro26.nova.formal-theme > header, html:root:root:root:root body.pro26.nova.formal-theme .today-crew, html:root:root:root:root body.pro26.nova.formal-theme .table-wrapper, html:root:root:root:root body.pro26.nova.formal-theme .kegiatan-section, html:root:root:root:root body.pro26.nova.formal-theme footer.cyber-signature, html:root:root:root:root body.pro26.nova.formal-theme .holiday-info-box {
+  background:#fff !important; border:1px solid var(--border) !important; border-radius:22px !important; box-shadow:var(--lt-sh) !important;
+}
+html:root:root:root:root body.pro26.nova.formal-theme .legend-bar, html:root:root:root:root body.pro26.nova.formal-theme .news-ticker, html:root:root:root:root body.pro26.nova.formal-theme .quick-nav-row, html:root:root:root:root body.pro26.nova.formal-theme .staff-search-input, html:root:root:root:root body.pro26.nova.formal-theme .inst-banner {
+  background:#fff !important; border:1px solid var(--border) !important; border-radius:16px !important; box-shadow:var(--lt-sh) !important;
+}
+html:root:root:root:root body.pro26.nova.formal-theme .staff-search-input:focus { border-color:var(--accent) !important; box-shadow:0 0 0 3px var(--accent-dim) !important; }
+
+/* 3. HEADER */
+html:root:root:root:root body.pro26.nova.formal-theme > header { background:linear-gradient(135deg,#ffffff 0,#f4f6ff 60%,#eceffe 100%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme > header:before { height:5px !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .glitch { color:var(--text) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .header-badge, html:root:root:root:root body.pro26.nova.formal-theme .glitch .header-badge { background:linear-gradient(135deg,var(--accent),var(--lt-m)) !important; color:#fff !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .hamburger-btn, html:root:root:root:root body.pro26.nova.formal-theme .theme-quick, html:root:root:root:root body.pro26.nova.formal-theme .crew-share { background:#fff !important; border:1px solid var(--border) !important; box-shadow:0 1px 2px rgba(30,41,90,.08) !important; color:var(--accent) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .hamburger-btn:hover, html:root:root:root:root body.pro26.nova.formal-theme .theme-quick:hover, html:root:root:root:root body.pro26.nova.formal-theme .crew-share:hover { background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .online-indicator { background:#e8f8f0 !important; border:1px solid #b7e8d0 !important; color:#0d7a50 !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .shift-indicator { background:#fff !important; border:1px solid var(--border) !important; box-shadow:inset 0 0 0 1px #f3f5fc !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .cyber-clock .ck-time { color:var(--accent-strong) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .shift-countdown { color:var(--text) !important; }
+
+/* 4. PETUGAS HARI INI */
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-P { --tint:#e3f6ec; } html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-S { --tint:#fdeedb; } html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-M { --tint:#ece7fd; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-P { --cc:var(--lt-p); } html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-S { --cc:var(--lt-s); } html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-M { --cc:var(--lt-m); }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-title { color:var(--text) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-date { background:#eef1ff !important; border:1px solid #d9dffa !important; color:var(--accent-strong) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card { background:linear-gradient(180deg,var(--tint) 0,#fff 65%) !important; border:1px solid var(--border) !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card:before { opacity:.9 !important; height:5px !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card:after { opacity:.09 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-dot { background:#fff !important; box-shadow:0 1px 2px rgba(30,41,90,.10) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card.active {
+  background:linear-gradient(180deg,var(--tint) 0,#fff 80%) padding-box,linear-gradient(var(--cc),var(--cc)) border-box !important;
+  border:2px solid transparent !important; box-shadow:0 4px 10px rgba(30,41,90,.14) !important;
+}
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card li { background:#fff !important; border:1px solid var(--border) !important; box-shadow:0 1px 1px rgba(30,41,90,.05) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card li:before { background:var(--tint) !important; color:var(--cc) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-prog b { background:rgba(30,41,90,.08) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-away { background:#fafbff !important; border:1.5px dashed var(--border-strong) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .away-chip { background:#fff !important; box-shadow:0 1px 1px rgba(30,41,90,.05) !important; }
+
+/* 5. TICKER, CARI, MINGGU */
+html:root:root:root:root body.pro26.nova.formal-theme .live-indicator { box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .news-ticker { color:var(--text-dim) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .quick-nav-btn { background:#eef1ff !important; border:1px solid #d9dffa !important; color:var(--accent) !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .quick-nav-btn:hover { background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .back-chip { background:linear-gradient(135deg,var(--accent),var(--lt-m)) !important; color:#fff !important; border:0 !important; box-shadow:0 2px 6px rgba(79,70,229,.30) !important; }
+
+/* 6. TABEL */
+html:root:root:root:root body.pro26.nova.formal-theme .table-wrapper { padding:0 !important; overflow-x:auto; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable { border-collapse:separate !important; border-spacing:0 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th { background:#f3f5fd !important; color:var(--text-dim) !important; border-bottom:2px solid #dfe5f6 !important; font-weight:600 !important; padding-top:12px !important; padding-bottom:12px !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th.nama-col-header { background:#f3f5fd !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody td { border-bottom:1px solid #eef1f8 !important; background:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody tr:nth-child(even) td:not(.today-col) { background:#fafbff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody tr:last-child td { border-bottom:0 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody tr:hover td:not(.today-col) { background:#eef1ff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable td.nama-cell { background:#fff !important; color:var(--text) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody tr:nth-child(even) td.nama-cell { background:#fafbff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th.today-col { background:var(--accent) !important; color:#fff !important; box-shadow:none !important; border-bottom-color:var(--accent-strong) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable tbody td.today-col { background:#eceeff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th.holiday-ln, html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th.holiday-cb { background:#fdecef !important; color:#b4233d !important; border-bottom-color:#f5c2cc !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scheduleTable th.holiday-cb { background:#fff3dc !important; color:#92600a !important; border-bottom-color:#f1d9a6 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .today-tag { background:#fff !important; color:var(--accent-strong) !important; border-radius:6px !important; }
+
+/* chip shift: warna jenuh + sisi bawah "timbul" (murah, tanpa blur) */
+html:root:root:root:root body.pro26.nova.formal-theme td.shift-P .shift-label { background:linear-gradient(180deg,#19b377,var(--lt-p)) !important; box-shadow:inset 0 -3px 0 var(--lt-p2) !important; color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme td.shift-S .shift-label { background:linear-gradient(180deg,#f79a37,var(--lt-s)) !important; box-shadow:inset 0 -3px 0 var(--lt-s2) !important; color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme td.shift-M .shift-label { background:linear-gradient(180deg,#7a5cf0,var(--lt-m)) !important; box-shadow:inset 0 -3px 0 var(--lt-m2) !important; color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme td.shift-OFF .shift-label { background:#fff1f3 !important; color:#c0243f !important; border:1.5px solid #f3b7c2 !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme td.shift-C .shift-label { background:#fff6de !important; color:#8a5a00 !important; border:1.5px solid #f0d58c !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .shift-label { border-radius:12px !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .staff-avatar { background:#eceeff !important; color:var(--accent-strong) !important; border:1px solid #d6dcfa !important; }
+
+/* 7. KETERANGAN, LIBUR, RINGKASAN */
+html:root:root:root:root body.pro26.nova.formal-theme .legend-badge { background:#f6f8fe !important; border:1px solid var(--border) !important; color:var(--text-dim) !important; box-shadow:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .holiday-info-box { border-left:5px solid #e0364f !important; padding:14px 18px !important; background:linear-gradient(90deg,#fff5f6 0,#fff 55%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .holiday-info-box br { display:none !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .holiday-info-box > strong { display:block; margin-bottom:8px; color:var(--text) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .holiday-item { display:block; margin:4px 0; padding:8px 12px; border-radius:12px; background:#fff; border:1px solid #f3d3d9; line-height:1.45; }
+html:root:root:root:root body.pro26.nova.formal-theme .holiday-item.cb { border-color:#f1dfb4; background:#fffaf0; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-card { border:1px solid var(--border) !important; border-radius:18px !important; box-shadow:var(--lt-sh) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-p { background:linear-gradient(180deg,#e3f6ec,#fff 75%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-s { background:linear-gradient(180deg,#fdeedb,#fff 75%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-m { background:linear-gradient(180deg,#ece7fd,#fff 75%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-off { background:linear-gradient(180deg,#fde7eb,#fff 75%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-total { background:linear-gradient(180deg,#e6e9ff,#fff 75%) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .stat-value { color:var(--text) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .week-progress-bar { background:#e1e6f5 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .week-progress-fill { box-shadow:none !important; }
+
+/* 8. KEGIATAN, FOOTER, NAV, FAB */
+html:root:root:root:root body.pro26.nova.formal-theme .kegiatan-card { background:#fff !important; border:1px solid var(--border) !important; box-shadow:0 1px 2px rgba(30,41,90,.06) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .mobile-bottom-nav { background:#fff !important; border:1px solid var(--border) !important; border-radius:24px !important; box-shadow:0 2px 6px rgba(30,41,90,.12),0 8px 12px rgba(30,41,90,.06) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .mobile-nav-item.active { background:var(--accent) !important; border-radius:18px !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .mobile-nav-item.active, html:root:root:root:root body.pro26.nova.formal-theme .mobile-nav-item.active * { color:#fff !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .chat-fab { background:linear-gradient(135deg,var(--accent),var(--lt-m)) !important; box-shadow:0 4px 10px rgba(79,70,229,.38) !important; }
+html:root:root:root:root body.pro26.nova.formal-theme .sync-chip { background:#e8f8f0 !important; border:1px solid #b7e8d0 !important; }
+html:root:root:root:root body.pro26.nova.formal-theme #scrollTopBtn, html:root:root:root:root body.pro26.nova.formal-theme .scroll-top-btn { background:#fff !important; color:var(--accent) !important; border:1px solid var(--border) !important; box-shadow:var(--lt-sh-up) !important; }
+
+/* 9. HP */
+@media (max-width:768px) {
+  html:root:root:root:root body.pro26.nova.formal-theme > header, html:root:root:root:root body.pro26.nova.formal-theme .today-crew, html:root:root:root:root body.pro26.nova.formal-theme .table-wrapper, html:root:root:root:root body.pro26.nova.formal-theme .kegiatan-section, html:root:root:root:root body.pro26.nova.formal-theme footer.cyber-signature, html:root:root:root:root body.pro26.nova.formal-theme .holiday-info-box { border-radius:20px !important; }
+  html:root:root:root:root body.pro26.nova.formal-theme #todayCrew .crew-card { border-radius:16px !important; }
+}
