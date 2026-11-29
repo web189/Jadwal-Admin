@@ -60,3 +60,9 @@ Hasil uji: halaman terbuka normal tanpa internet (jadwal, Petugas hari ini, font
 
 ## v32 — Tema Terang dirombak
 - tema-terang.css ditulis ulang: header kolom "hari ini" berwarna aksen, chip P/S/M jenuh & timbul, OFF/Cuti lembut, kotak hari libur dirapikan (tanpa jarak aneh), nav bawah aktif berwarna aksen, kartu ringkasan & petugas bertint. Tetap tanpa blur (aman Windows 7). VERSION sw.js v32terang01.
+
+## v33 — Tema Gelap baru + penyempurnaan terang
+- tema-gelap.css (baru, hanya tema gelap): kartu bertingkat, header hari ini beraksen, chip pastel kontras, tombol "Kembali ke minggu ini" terbaca jelas, kotak libur dirapikan. Tanpa blur/glow berat.
+- Tema terang: tepi chip lebih halus, garis aksen kotak libur tidak melengkung.
+- index.html: teks modal rotasi diperbarui (Rian ikut rotasi mulai Week 49).
+- Kembali ke v30: hapus <link> tema-terang.css & tema-gelap.css.
