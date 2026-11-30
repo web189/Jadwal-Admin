@@ -22,3 +22,6 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Loading screen: botol air baru (tutup bergerigi, leher, gelombang ganda, gelembung, tetesan, cincin berputar, bayangan), 4 detik, terang & gelap; animasi dimatikan pada `html.lite`.
 - Popup promo benyoriki.com diperkecil (288px desktop, 244px HP, tombol 30px).
 - Bug data kosong: pembacaan Firebase yang gagal (timeout/offline tanpa cache) dulu melempar error sehingga jadwal/serah terima/kegiatan tetap kosong. Sekarang jatuh ke cache lokal atau hasil kosong yang aman, timeout GET 8s→5s, dan setelah gagal tidak menunggu ulang selama 30 detik. SW cache: v35cc02.
+
+## v35cc03
+- Kartu statistik (Pagi/Sore/Malam/OFF/Total Staff) dipindah ke bawah tabel jadwal (urutan: petugas → ticker → pencarian → tabel → statistik → hari libur → keterangan → progres).

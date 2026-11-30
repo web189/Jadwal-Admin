@@ -7,10 +7,10 @@
 
 body.cc #scheduleSection { display: flex; flex-direction: column; gap: 14px; }
 body.cc #todayCrew { order: 1; }
-body.cc #statsDashboard { order: 2; }
-body.cc #serahTerimaTicker { order: 3; }
-body.cc .schedule-toolbar { order: 4; }
-body.cc .table-wrapper { order: 5; }
+body.cc #statsDashboard { order: 5; }
+body.cc #serahTerimaTicker { order: 2; }
+body.cc .schedule-toolbar { order: 3; }
+body.cc .table-wrapper { order: 4; }
 body.cc .holiday-info-box { order: 6; }
 body.cc .legend-bar { order: 7; }
 body.cc .week-progress-wrap { order: 8; }
