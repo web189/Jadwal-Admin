@@ -55,14 +55,13 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
   window.__NOEMOJI = oldWin;   /* Windows <= 8.0 tidak punya font emoji berwarna */
 })();
 </script>
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="tema2026.css">
-<link rel="stylesheet" href="tema-pro.css">
-<link rel="stylesheet" href="tema-nova.css">
-<link rel="stylesheet" href="tema-terang.css">
-<link rel="stylesheet" href="tema-gelap.css">
+<link rel="stylesheet" href="ui-fonts.css">
+<link rel="stylesheet" href="ui-core.css">
+<link rel="stylesheet" href="ui-dashboard.css">
+<link rel="stylesheet" href="ui-overlays.css">
+<link rel="stylesheet" href="ui-mobile.css">
 </head>
-<body class="formal-theme pro26 nova">
+<body class="formal-theme cc">
 
 <!-- ===== LOADING SCREEN (4 detik) ===== -->
 <div id="cyberLoader" role="status" aria-live="polite">
@@ -73,9 +72,11 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
       <div class="ld-ring ld-ring-1" aria-hidden="true"></div>
       <div class="ld-ring ld-ring-2" aria-hidden="true"></div>
       <div class="loader-bottle" aria-hidden="true">
+        <span class="loader-drop"></span>
         <div class="bottle-cap"></div>
+        <div class="bottle-neck"></div>
         <div class="bottle-body">
-          <div class="bottle-liquid" id="loaderLiquid"><span class="liquid-wave"></span></div>
+          <div class="bottle-liquid" id="loaderLiquid"><span class="liquid-wave w2"></span><span class="liquid-wave"></span></div>
           <span class="bottle-bubble b1"></span>
           <span class="bottle-bubble b2"></span>
           <span class="bottle-bubble b3"></span>
@@ -123,6 +124,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
       Jadwal Admin Gudang
       <span class="header-badge">2026</span>
     </h1>
+    <button type="button" id="notifQuick" class="bell-btn" aria-label="Notifikasi" title="Notifikasi" onclick="var b=document.getElementById('enableNotifBtn');if(b)b.click()"><i class="fas fa-bell"></i></button>
     <button type="button" id="installHeaderBtn" class="install-chip" hidden><svg class="ic-dl" viewBox="0 0 24 24" aria-hidden="true"><g class="dl-arrow"><path d="M12 3.5v10.5"/><path d="M7.6 9.8 12 14.2l4.4-4.4"/></g><path d="M4.5 15.5v1.6A2.4 2.4 0 0 0 6.9 19.5h10.2a2.4 2.4 0 0 0 2.4-2.4v-1.6"/></svg><span>Instal Aplikasi</span></button>
   </div>
 
