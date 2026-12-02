@@ -123,20 +123,42 @@ body.cc .ticker-item i { margin-right: 6px; color: var(--accent); }
 @keyframes ccPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 html.lite body.cc .live-dot { animation: none; }
 
-/* ---------- 4. TOOLBAR: CARI + MINGGU ---------- */
+/* ---------- 4. TOOLBAR: NAVIGASI MINGGU ---------- */
 body.cc .schedule-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-body.cc .search-bar-wrap { position: relative; flex: 1 1 280px; min-width: 0; }
-body.cc .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 14px; pointer-events: none; }
-body.cc .staff-search-input { width: 100%; height: 46px; padding: 0 44px 0 42px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-1); color: var(--text); font: 500 14px/1 var(--f-body); }
-body.cc .staff-search-input::placeholder { color: var(--text-3); }
-body.cc .staff-search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-body.cc .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--text-3); }
-body.cc .search-clear:hover { background: var(--danger-soft); color: var(--danger); }
-body.cc .quick-nav-row { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-1); }
-body.cc .quick-nav-btn { width: 38px; height: 38px; min-width: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font: 700 22px/1 var(--f-body); }
-body.cc .quick-nav-btn:hover { background: var(--accent-hi); }
-body.cc .quick-nav-label { min-width: 150px; padding: 0 10px; text-align: center; font: 800 14px/1.1 var(--f-head); letter-spacing: .02em; color: var(--text); }
-body.cc .quick-nav-label::after { content: attr(data-range); display: block; margin-top: 3px; font: 500 11px/1.2 var(--f-body); letter-spacing: 0; color: var(--text-3); }
+body.cc .quick-nav-row {
+  flex: 1 1 100%; display: flex; align-items: stretch; gap: 8px; padding: 6px;
+  border-radius: var(--r-lg); border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface) 0, var(--surface-2) 100%);
+  box-shadow: var(--sh-1);
+}
+body.cc .quick-nav-btn {
+  position: relative; flex: none; width: 52px; min-height: 52px; padding: 0; overflow: hidden;
+  border: 1px solid var(--line-2); border-radius: var(--r-md);
+  background: var(--surface); color: var(--accent);
+  font-size: 0; line-height: 0; box-shadow: var(--sh-1);
+  transition: background-color .15s, color .15s, border-color .15s, transform .12s;
+}
+/* panah chevron digambar dengan CSS (teks ‹ › asli disembunyikan, ID & fungsi tetap) */
+body.cc .quick-nav-btn::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px;
+  border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 1px;
+  transform: translate(-30%, -50%) rotate(45deg);
+}
+body.cc #nextWeekBtn::before { transform: translate(-70%, -50%) rotate(-135deg); }
+body.cc .quick-nav-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+body.cc .quick-nav-btn:active { transform: scale(.94); }
+body.cc .quick-nav-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--accent-line); }
+body.cc .quick-nav-label {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 4px 10px; text-align: center; border-radius: var(--r-md);
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  font: 800 22px/1.05 var(--f-head); letter-spacing: .06em; color: var(--accent);
+}
+body.cc .quick-nav-label::after {
+  content: attr(data-range); display: block; margin-top: 5px;
+  font: 600 13px/1.2 var(--f-body); letter-spacing: 0; color: var(--text-2);
+}
+body.cc .quick-nav-label:not([data-range])::after { content: none; }
 body.cc .back-chip { flex: 1 1 100%; height: 42px; padding: 0 18px; border: 0; border-radius: var(--r-md); background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font: 700 13.5px/1 var(--f-body); box-shadow: var(--sh-1); }
 
 /* ---------- 5. TABEL JADWAL ----------

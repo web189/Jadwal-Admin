@@ -74,10 +74,10 @@
   body.cc .live-indicator { padding: 0 12px; }
 
   body.cc .schedule-toolbar { gap: 8px; }
-  body.cc .search-bar-wrap { flex: 1 1 100%; }
-  body.cc .quick-nav-row { flex: 1 1 100%; justify-content: space-between; }
-  body.cc .quick-nav-btn { width: 44px; height: 44px; }
-  body.cc .quick-nav-label { flex: 1; min-width: 0; }
+  body.cc .quick-nav-row { gap: 6px; padding: 5px; }
+  body.cc .quick-nav-btn { width: 48px; min-height: 52px; }
+  body.cc .quick-nav-label { font-size: 19px; }
+  body.cc .quick-nav-label::after { font-size: 12px; }
 
   /* tabel: scroll horizontal sendiri, kolom nama menempel di kiri */
   body.cc .table-wrapper { border-radius: 16px; }

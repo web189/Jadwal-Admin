@@ -25,3 +25,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 
 ## v35cc03
 - Kartu statistik (Pagi/Sore/Malam/OFF/Total Staff) dipindah ke bawah tabel jadwal (urutan: petugas → ticker → pencarian → tabel → statistik → hari libur → keterangan → progres).
+
+## v35cc04
+- Pencarian staff dihapus total: markup (`search-bar-wrap`, `staffSearchInput`, `searchClear`, ikon), listener, `applySearchFilter()` dan pemanggilannya di MutationObserver — di `index.html`, `app.js` (sumber) dan `jd.js` (bundel yang dimuat browser). CSS pencarian dihapus dari `ui-dashboard.css` & `ui-mobile.css`.
+- Navigasi minggu didesain ulang: satu baris penuh (tombol ‹ | WEEK nn + rentang tanggal | tombol ›), panah chevron CSS, hover/active/focus-visible, target sentuh 48–52px di HP. ID `prevWeekBtn`, `nextWeekBtn`, `quickNavLabel`, `weekSelect` dan `changeWeek()` tidak berubah.
+- Warna badge jadwal, Firebase, OfflineSync, PWA: tidak disentuh. SW cache: v35cc04.
+- Berkas diubah: index.html, app.js, jd.js, ui-dashboard.css, ui-mobile.css, sw.js, CATATAN-REDESIGN-v35.md.

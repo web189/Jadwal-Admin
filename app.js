@@ -330,11 +330,6 @@ function setupEvents() {
   document.getElementById("prevWeekBtn")?.addEventListener("click", () => changeWeek(-1));
   document.getElementById("nextWeekBtn")?.addEventListener("click", () => changeWeek(1));
 
-  // Staff search
-  document.getElementById("staffSearchInput")?.addEventListener("input", e => {
-    applySearchFilter(e.target.value);
-  });
-
   // Scroll to top
   const scrollBtn = document.getElementById("scrollTopBtn");
   if (scrollBtn) {
@@ -389,7 +384,6 @@ function setupEvents() {
         updateStatsAfterRender();
         highlightTodayColumn(wn);
         addShiftTooltips();
-        applySearchFilter(document.getElementById("staffSearchInput")?.value || "");
       }, 50);
     }).observe(tbl, { childList: true, subtree: true });
   }
@@ -1531,15 +1525,6 @@ function addShiftTooltips() {
   document.querySelectorAll("#scheduleTable td[data-shift]").forEach(cell => {
     const h = SHIFT_HINTS[cell.dataset.shift];
     if (h) cell.setAttribute("data-hint", h);
-  });
-}
-
-function applySearchFilter(query) {
-  const q = query.toLowerCase().trim();
-  document.querySelectorAll("#scheduleTable tr").forEach((row, idx) => {
-    if (idx === 0) return;
-    const nama = row.querySelector(".nama-cell")?.textContent.toLowerCase() || "";
-    row.style.display = (!q || nama.includes(q)) ? "" : "none";
   });
 }
 

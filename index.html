@@ -240,15 +240,8 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
   </div>
 </div>
 
-<!-- ===== TOOLBAR — cari nama & pilih week ===== -->
+<!-- ===== TOOLBAR — navigasi minggu ===== -->
 <div class="schedule-toolbar">
-  <div class="search-bar-wrap">
-    <i class="fas fa-search search-icon"></i>
-    <input type="text" class="staff-search-input" id="staffSearchInput" placeholder="Cari nama staff...">
-    <button class="search-clear" id="searchClear" onclick="document.getElementById('staffSearchInput').value='';applySearchFilter('')" style="display:none">
-      <i class="fas fa-times"></i>
-    </button>
-  </div>
   <div class="quick-nav-row">
     <button class="quick-nav-btn" id="prevWeekBtn" title="Minggu Sebelumnya (Alt+←)">‹</button>
     <div class="quick-nav-label" id="quickNavLabel">WEEK —</div>
