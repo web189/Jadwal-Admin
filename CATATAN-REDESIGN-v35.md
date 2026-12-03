@@ -31,3 +31,8 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Navigasi minggu didesain ulang: satu baris penuh (tombol ‹ | WEEK nn + rentang tanggal | tombol ›), panah chevron CSS, hover/active/focus-visible, target sentuh 48–52px di HP. ID `prevWeekBtn`, `nextWeekBtn`, `quickNavLabel`, `weekSelect` dan `changeWeek()` tidak berubah.
 - Warna badge jadwal, Firebase, OfflineSync, PWA: tidak disentuh. SW cache: v35cc04.
 - Berkas diubah: index.html, app.js, jd.js, ui-dashboard.css, ui-mobile.css, sw.js, CATATAN-REDESIGN-v35.md.
+
+## v35cc05 — penyempurnaan PC (≥1180px)
+- File baru `ui-pc.css` (dimuat terakhir, hanya berlaku di layar PC): latar dengan cahaya gradasi statis, bayangan kartu bertingkat (terang & gelap), garis aksen header, kartu petugas lebih ringkas (tabel naik ke layar pertama), navigasi minggu + chip "Kembali ke minggu ini" sejajar satu baris, header tabel bergradasi, kolom hari ini dengan aksen, baris hover dengan penanda kiri, bayangan kolom nama, angka tabular, fokus keyboard jelas.
+- Tanpa blur, tanpa animasi berulang. Warna badge jadwal tidak disentuh.
+- Terdaftar di `index.html`, `sw.js` (CORE, cache v35cc05), `jd.js` & `offline-plus.js` (daftar pantau update).
