@@ -1,0 +1,49 @@
+/* ==========================================================================
+   UI-2027 v35cc07 — tema tahun 2027 (aktif otomatis saat Week 01 2027 dst.,
+   lewat atribut body[data-year="2027"] yang diatur JS di applyYearTheme()).
+   Hanya mengganti AKSEN, latar, dan hiasan. TIDAK menyentuh warna badge
+   jadwal (P/S/M/OFF/C), permukaan tabel, maupun identitas shift.
+   Gradient & box-shadow statis saja -> ringan untuk Windows 7.
+   Dimuat paling akhir setelah ui-pc.css.
+   ========================================================================== */
+
+/* ---- GELAP 2027: teal-cyan + indigo ---- */
+body.cc[data-year="2027"]:not(.formal-theme) {
+  --bg: #07141f; --bg-top: #0b2233;
+  --accent: #35d0e6; --accent-2: #7c8cff; --accent-hi: #8be9f6; --accent-ink: #04222b;
+  --accent-soft: rgba(53, 208, 230, .13); --accent-line: rgba(53, 208, 230, .40);
+  --tot: #35d0e6; --tot-soft: rgba(53, 208, 230, .13); --tot-line: rgba(53, 208, 230, .38);
+  --glow-a: rgba(53, 208, 230, .15); --glow-b: rgba(124, 140, 255, .12);
+  --sb-bg: linear-gradient(180deg, #0a2a3c 0%, #071a2b 100%);
+}
+/* ---- TERANG 2027: putih-mint + cyan dalam ---- */
+body.cc.formal-theme[data-year="2027"] {
+  --bg: #edf7f8; --bg-top: #dcf1f3;
+  --accent: #0e86a8; --accent-2: #5b4be0; --accent-hi: #0b6b87; --accent-ink: #ffffff;
+  --accent-soft: rgba(14, 134, 168, .09); --accent-line: rgba(14, 134, 168, .32);
+  --tot: #0e86a8; --tot-soft: #e0f3f8; --tot-line: #b4e0ec;
+  --glow-a: rgba(14, 134, 168, .12); --glow-b: rgba(91, 75, 224, .08);
+  --sb-bg: linear-gradient(180deg, #0a3550 0%, #08213a 100%);
+}
+
+/* ---- Hiasan 2027 (semua tema) ---- */
+body.cc[data-year="2027"] .header-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink);
+  border-color: transparent; box-shadow: 0 6px 16px -6px var(--accent);
+}
+body.cc[data-year="2027"] > header#header { box-shadow: var(--sh-card, var(--sh-1)), inset 0 -1px 0 var(--accent-line); }
+body.cc[data-year="2027"] > header#header::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 1;
+  border-radius: var(--r-lg) var(--r-lg) 0 0; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+body.cc[data-year="2027"] .today-crew, body.cc[data-year="2027"] .table-wrapper { border-top: 3px solid var(--accent); }
+
+/* label minggu: pil gradien "hero" */
+body.cc[data-year="2027"] .quick-nav-label {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent;
+  color: var(--accent-ink); box-shadow: 0 8px 20px -10px var(--accent);
+}
+body.cc[data-year="2027"] .quick-nav-label::after { color: var(--accent-ink); opacity: .85; }
+body.cc[data-year="2027"] .quick-nav-btn { color: var(--accent); }
+body.cc[data-year="2027"] .back-chip { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+body.cc[data-year="2027"] .week-progress-fill { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }

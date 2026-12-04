@@ -42,3 +42,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Week 53 (28 Des 2026 – 3 Jan 2027) ditambahkan. Setelahnya Week 01 2027 (4 Jan 2027) dst. sampai Week 52 2027 (27 Des 2027 – 2 Jan 2028). Penomoran internal berlanjut (54–105) agar rotasi, kunci Firebase `schedules/week_N`, dan override rotasi tetap memakai logika lama; di layar tampil "Week 1 · 2027".
 - Libur nasional & cuti bersama 2027 (SKB 3 Menteri No. 1205/3/2 Tahun 2026, 15 Sep 2026): 18 tanggal libur nasional + 8 tanggal cuti bersama.
 - Label progres tahun, tombol "Kembali ke minggu ini", ekspor Excel, dan riwayat rotasi ikut label tahun. Batas week 52 → 105 (jd.js, offline-plus.js). SW cache v35cc06.
+
+## v35cc07 — tema tahun 2027
+- File baru `ui-2027.css`: aktif otomatis lewat `body[data-year="2027"]` saat Week 01 2027 dst. dipilih. Terang = putih-mint + cyan dalam; gelap = navy-teal + cyan/indigo. Hiasan: lencana tahun gradien, label minggu pil gradien, garis aksen di kartu petugas & tabel, sidebar teal-navy.
+- Warna badge jadwal (P/S/M/OFF/C), permukaan tabel, dan identitas shift TIDAK diubah.
+- `jd.js`: fungsi baru `applyYearTheme()` (dipanggil dari `updateQuickNavLabel`) mengganti otomatis tahun di lencana header, brand sidebar, menu, footer, judul tab, dan "Progress Tahun". Kembali ke minggu 2026 → tampilan 2026 kembali.
+- Terdaftar di index.html, sw.js (cache v35cc07), jd.js, offline-plus.js.
