@@ -544,6 +544,10 @@ window.__LOADER_MS = 4000;
   }
   tick();
 
+  /* tahun di loading screen mengikuti tahun jadwal yang akan dibuka (Week 1 2027 mulai 4 Jan 2027) */
+  (function(){ var d=new Date(), y=d.getFullYear(); if(y===2027 && d<new Date(2027,0,4)) y=2026; if(y>2027) y=2027;
+    var ly=document.querySelector(".loader-year"); if(ly && y>=2026) ly.textContent=String(y); })();
+
   window.__finishLoader = function() {
     const loader = document.getElementById("cyberLoader");
     if (!loader || loader.dataset.closed) return;

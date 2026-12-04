@@ -48,3 +48,14 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Warna badge jadwal (P/S/M/OFF/C), permukaan tabel, dan identitas shift TIDAK diubah.
 - `jd.js`: fungsi baru `applyYearTheme()` (dipanggil dari `updateQuickNavLabel`) mengganti otomatis tahun di lencana header, brand sidebar, menu, footer, judul tab, dan "Progress Tahun". Kembali ke minggu 2026 → tampilan 2026 kembali.
 - Terdaftar di index.html, sw.js (cache v35cc07), jd.js, offline-plus.js.
+
+## v36nx01 — NEXUS 2027 · Smart Workforce Dashboard
+- `ui-2027.css` ditulis ulang total (sebelumnya hanya aksen warna; versi lama diarsipkan di `_arsip-css-v35/ui-2027-v35cc07.css`).
+  Semua aturan (266 rule, diverifikasi otomatis) diawali `body.cc[data-year="2027"]` → aktif otomatis hanya pada Week 1 · 2027 s.d. Week 52 · 2027. Week 2026 (termasuk Week 53) tetap desain 2026.
+- Identitas: Midnight Nexus (gelap: navy berlapis + turquoise + indigo) dan Pearl Nexus (terang: putih mutiara + cyan dalam + indigo); komponen sama di kedua tema.
+  Angka KPI/judul minggu memakai Big Shoulders Display (sudah ada di /fonts), jam & rentang jam memakai JetBrains Mono.
+- Header command center (logo, badge NEXUS · tahun dinamis, instal, notifikasi, jam WIB, tanggal/hari, online); Live Shift Monitor (chip jam mulai–selesai shift aktif, timeline 24 jam, penanda posisi); kartu SHIFT PAGI/SORE/MALAM; "Tidak bertugas" satu baris; navigasi minggu + progres tahun 12 segmen tepat di bawahnya; tabel header sticky; KPI "Total Shift …"; hari libur & keterangan berdampingan di PC.
+- WARNA BADGE P/S/M/OFF/C TIDAK DISENTUH: file ini tidak menyetel background/color badge; diverifikasi computed style identik (terang & gelap, 2026 vs 2027).
+- JS aplikasi (jd.js, app.js, Firebase, offline) TIDAK diubah. `index.html`: hanya 3 baris di skrip boot agar tahun di loading screen mengikuti tahun jadwal. `sw.js`: VERSION v36nx01 (ui-2027.css sudah ada di CORE & daftar pantau update).
+- Ringan: tanpa backdrop-filter/blur/:has(); satu-satunya animasi berulang = shimmer skeleton saat tabel kosong (mati di mode ringan & prefers-reduced-motion).
+- Rollback 2027: salin `_arsip-css-v35/ui-2027-v35cc07.css` menjadi `ui-2027.css`.
