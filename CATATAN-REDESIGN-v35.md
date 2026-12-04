@@ -64,3 +64,8 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - File baru `ui-mobile-table.css` (dimuat terakhir, hanya ≤768px) dan `mobile-table.js` (hanya menambah atribut data-d/data-n/data-wk pada header hari; isi/teks tabel tidak diubah).
 - HP: kolom No & NIK disembunyikan, kolom Nama ringkas (avatar di atas nama), 7 kolom hari berbagi lebar sama rata (`table-layout: fixed`) → seluruh Week terlihat tanpa geser. Header hari "SEN / 30", Sabtu/Minggu bertanda merah, hari ini ditandai "INI". Warna chip P/S/M/OFF/C tidak diubah. Diuji 320/360/390/430px, terang & gelap, tema 2027.
 - Ikon: icon-192/512, maskable 192/512 (zona aman 78%), apple-touch-icon, favicon (di-zoom agar terbaca kecil), img/favicon, img/schedule256 dibuat dari gambar baru. SW cache v36nx03.
+
+## v36nx04 — tabel HP lebih profesional + kotak libur di bawah tabel
+- File baru `ui-schedule-pro.css` (dimuat terakhir). Urutan halaman: tabel → Hari Libur/Cuti Bersama → statistik → keterangan → progres (HP, PC, dan tema 2027; di PC 2027 kotak libur & keterangan tidak lagi berdampingan).
+- Kotak libur menjadi kartu (kotak tanggal | jenis + nama), merah = Libur Nasional, kuning = Cuti Bersama; terang & gelap. `mobile-table.js` mengubah susunan teks tiap baris (isi tetap sama).
+- Tabel HP: avatar dihapus (titik hijau = sedang bertugas), kolom nama lebih lebar sehingga nama utuh, baris 56px, chip rounded-square, kolom libur/cuti/akhir pekan diberi warna halus, header angka tanggal besar. Warna chip tidak diubah. SW cache v36nx04.

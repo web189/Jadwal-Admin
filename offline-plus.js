@@ -62,7 +62,7 @@
      Bila halaman dibuka dari simpanan saat offline, file di server bisa sudah berubah. Begitu internet kembali,
      bandingkan penanda versi (ETag / Last-Modified) file inti di server vs simpanan; beda -> muat ulang otomatis
      (menunggu bila pengguna sedang mengetik atau ada jendela terbuka). */
-  var FILES = ["index.html", "jd.js", "ui-fonts.css", "ui-core.css", "ui-dashboard.css", "ui-overlays.css", "ui-mobile.css", "ui-pc.css", "ui-2027.css", "ui-mobile-table.css", "mobile-table.js", "offline-plus.js"];
+  var FILES = ["index.html", "jd.js", "ui-fonts.css", "ui-core.css", "ui-dashboard.css", "ui-overlays.css", "ui-mobile.css", "ui-pc.css", "ui-2027.css", "ui-mobile-table.css", "ui-schedule-pro.css", "mobile-table.js", "offline-plus.js"];
   function sig(h) { return h ? (h.get("etag") || h.get("last-modified") || "") : ""; }
   function changedSinceCache() {
     if (!w.caches || !w.fetch) return Promise.resolve(false);
