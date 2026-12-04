@@ -36,3 +36,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - File baru `ui-pc.css` (dimuat terakhir, hanya berlaku di layar PC): latar dengan cahaya gradasi statis, bayangan kartu bertingkat (terang & gelap), garis aksen header, kartu petugas lebih ringkas (tabel naik ke layar pertama), navigasi minggu + chip "Kembali ke minggu ini" sejajar satu baris, header tabel bergradasi, kolom hari ini dengan aksen, baris hover dengan penanda kiri, bayangan kolom nama, angka tabular, fokus keyboard jelas.
 - Tanpa blur, tanpa animasi berulang. Warna badge jadwal tidak disentuh.
 - Terdaftar di `index.html`, `sw.js` (CORE, cache v35cc05), `jd.js` & `offline-plus.js` (daftar pantau update).
+
+## v35cc06 — jadwal week 50+ , week 53 , tahun 2027
+- Pola Week 50 dan seterusnya = pola Week 50 (`basePattern50`); 6 admin (termasuk RIAN) berotasi normal tiap minggu (urutan Week 50: Kamil, Randhika, Rian, Budiyansah, Riki, M Daud; siklus 6 minggu). Week 49 tidak berubah.
+- Week 53 (28 Des 2026 – 3 Jan 2027) ditambahkan. Setelahnya Week 01 2027 (4 Jan 2027) dst. sampai Week 52 2027 (27 Des 2027 – 2 Jan 2028). Penomoran internal berlanjut (54–105) agar rotasi, kunci Firebase `schedules/week_N`, dan override rotasi tetap memakai logika lama; di layar tampil "Week 1 · 2027".
+- Libur nasional & cuti bersama 2027 (SKB 3 Menteri No. 1205/3/2 Tahun 2026, 15 Sep 2026): 18 tanggal libur nasional + 8 tanggal cuti bersama.
+- Label progres tahun, tombol "Kembali ke minggu ini", ekspor Excel, dan riwayat rotasi ikut label tahun. Batas week 52 → 105 (jd.js, offline-plus.js). SW cache v35cc06.

@@ -16,7 +16,7 @@
   function curWeek() {
     var s = new Date(2026, 1, 2), t = new Date();
     var w0 = Math.floor((t - s) / (7 * 864e5)) + 6;
-    return Math.max(6, Math.min(52, w0));
+    return Math.max(6, Math.min(105, w0));
   }
 
   function prefetchWeeks() {
@@ -24,7 +24,7 @@
     var last = parseInt(lsGet(KEY) || "0", 10);
     if (last && now() - last < EVERY) return;
     var c = curWeek(), list = [], i;
-    for (i = -2; i <= 4; i++) { if (c + i >= 6 && c + i <= 52) list.push(c + i); }
+    for (i = -2; i <= 4; i++) { if (c + i >= 6 && c + i <= 105) list.push(c + i); }
     var idx = 0, ok = 0;
     (function next() {
       if (idx >= list.length || !online()) { if (ok) lsSet(KEY, String(now())); return; }
