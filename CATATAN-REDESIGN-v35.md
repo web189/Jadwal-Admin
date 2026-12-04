@@ -59,3 +59,8 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - JS aplikasi (jd.js, app.js, Firebase, offline) TIDAK diubah. `index.html`: hanya 3 baris di skrip boot agar tahun di loading screen mengikuti tahun jadwal. `sw.js`: VERSION v36nx01 (ui-2027.css sudah ada di CORE & daftar pantau update).
 - Ringan: tanpa backdrop-filter/blur/:has(); satu-satunya animasi berulang = shimmer skeleton saat tabel kosong (mati di mode ringan & prefers-reduced-motion).
 - Rollback 2027: salin `_arsip-css-v35/ui-2027-v35cc07.css` menjadi `ui-2027.css`.
+
+## v36nx03 — tabel jadwal HP satu minggu penuh + ikon baru
+- File baru `ui-mobile-table.css` (dimuat terakhir, hanya ≤768px) dan `mobile-table.js` (hanya menambah atribut data-d/data-n/data-wk pada header hari; isi/teks tabel tidak diubah).
+- HP: kolom No & NIK disembunyikan, kolom Nama ringkas (avatar di atas nama), 7 kolom hari berbagi lebar sama rata (`table-layout: fixed`) → seluruh Week terlihat tanpa geser. Header hari "SEN / 30", Sabtu/Minggu bertanda merah, hari ini ditandai "INI". Warna chip P/S/M/OFF/C tidak diubah. Diuji 320/360/390/430px, terang & gelap, tema 2027.
+- Ikon: icon-192/512, maskable 192/512 (zona aman 78%), apple-touch-icon, favicon (di-zoom agar terbaca kecil), img/favicon, img/schedule256 dibuat dari gambar baru. SW cache v36nx03.
