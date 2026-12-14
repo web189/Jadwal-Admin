@@ -64,6 +64,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 <link rel="stylesheet" href="ui-2027.css">
 <link rel="stylesheet" href="ui-mobile-table.css">
 <link rel="stylesheet" href="ui-schedule-pro.css">
+<link rel="stylesheet" href="chat2027.css">
 </head>
 <body class="formal-theme cc">
 
@@ -208,7 +209,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
     <button id="historyBtn" class="hmenu-btn btn-outline"><i class="fas fa-history"></i> History</button>
 
     <div class="hmenu-sec">Aplikasi lain</div>
-    <a href="www.benyoriki.com" target="_blank" rel="noopener" class="hmenu-btn cyber-link-btn">
+    <a href="https://web189.github.io/UangRitase/" target="_blank" rel="noopener" class="hmenu-btn cyber-link-btn">
       <i class="fas fa-coins"></i> Uang Ritase
     </a>
     <a href="https://arisan69.netlify.app/" target="_blank" rel="noopener" class="hmenu-btn cyber-link-btn cyber-link-btn-amber">
@@ -331,60 +332,68 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 
 </main><!-- end main -->
 
-<!-- ===== CHAT FAB ===== -->
-<button id="chatToggleBtn" class="chat-fab" aria-label="Buka Chat Grup">
-  <i class="fas fa-comments"></i>
-  <span id="chatBadge" class="chat-badge" style="display:none">0</span>
+<!-- ===== CHAT 2027 : Chat Grup Real Time Sistem benyoriki.com (logika: chat2027.js, gaya: chat2027.css) ===== -->
+<button id="chatToggleBtn" class="cx-fab" aria-label="Buka Chat Grup Real Time">
+  <span id="chatBadge" class="cx-badge" style="display:none">0</span>
 </button>
 
-<!-- ===== CHAT PANEL ===== -->
-<div id="chatPanel" class="chat-panel" role="dialog" aria-label="Chat Grup Admin Gudang">
-  <div class="chat-panel-header">
-    <div class="chat-header-info">
-      <div class="chat-header-avatar">AG</div>
-      <div>
-        <div class="chat-header-title"><i class="fas fa-comments"></i> Chat Grup Admin Gudang</div>
-        <div class="chat-header-sub" id="chatOnlineSub">Admin Gudang • Realtime</div>
-      </div>
+<section id="chatPanel" class="cx-panel" role="dialog" aria-modal="false" aria-hidden="true" aria-label="Chat Grup Real Time Sistem benyoriki.com">
+  <div class="cx-aurora" aria-hidden="true"></div>
+
+  <header class="cx-head">
+    <div class="cx-logo" id="cxLogoIc"><span class="cx-live" id="cxLive"></span></div>
+    <div class="cx-titlewrap">
+      <h2 class="cx-title">Chat Grup Real Time<span class="cx-brand">Sistem benyoriki.com</span></h2>
+      <div class="cx-sub"><span id="chatOnlineSub">Menghubungkan…</span><span class="cx-dots" id="cxDots" hidden><i></i><i></i><i></i></span></div>
     </div>
-    <button class="chat-close-btn" onclick="closeChat()" aria-label="Tutup chat">
-      <i class="fas fa-times"></i>
-    </button>
-  </div>
-
-  <!-- Typing indicator -->
-  <div class="typing-indicator" id="typingIndicator" style="display:none">
-    <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
-    <span id="typingName" style="font-size:11px;margin-left:6px">mengetik...</span>
-  </div>
-
-  <div class="chat-messages" id="chatMessages">
-    <div class="chat-empty">
-      <i class="fas fa-comments" style="font-size:36px;opacity:0.3"></i>
-      <p>Memuat pesan...</p>
+    <div class="cx-hact" id="cxHact">
+      <button type="button" class="cx-ib" id="cxSearchBtn" aria-label="Cari pesan" title="Cari pesan"></button>
+      <button type="button" class="cx-ib cx-pc" id="cxExpandBtn" aria-label="Perbesar jendela" title="Perbesar"></button>
+      <button type="button" class="cx-ib" id="cxMenuBtn" aria-label="Menu chat" title="Menu"></button>
+      <button type="button" class="cx-ib" id="cxCloseBtn" aria-label="Tutup chat" title="Tutup (Esc)"></button>
     </div>
+  </header>
+
+  <div class="cx-search" id="cxSearch" hidden>
+    <input type="search" id="cxSearchInput" placeholder="Cari pesan atau nama…" autocomplete="off" aria-label="Cari pesan">
+    <span class="cx-count" id="cxCount"></span>
+    <button type="button" class="cx-ib" id="cxSearchClose" aria-label="Tutup pencarian"></button>
   </div>
 
-  <!-- Reply preview -->
-  <div id="replyPreview" class="reply-preview" style="display:none">
-    <div class="reply-preview-inner">
-      <i class="fas fa-reply" style="color:var(--cyan);margin-right:6px"></i>
-      <div>
-        <div id="replyName" class="reply-name"></div>
-        <div id="replyText" class="reply-text"></div>
-      </div>
+  <div class="cx-pin" id="cxPin" hidden>
+    <span id="cxPinIc"></span>
+    <div class="cx-pin-tx"><b id="cxPinWho">Disematkan</b><span id="cxPinTx"></span></div>
+    <button type="button" class="cx-ib" id="cxPinX" aria-label="Lepas sematan"></button>
+  </div>
+
+  <div class="cx-body">
+    <div class="cx-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Pesan grup">
+      <div class="cx-skel"><i></i><i></i><i></i><i></i></div>
     </div>
-    <button id="cancelReply" class="cancel-reply"><i class="fas fa-times"></i></button>
+    <button type="button" class="cx-jump" id="cxJump" hidden aria-label="Ke pesan terbaru"><span class="cx-n" id="cxJumpN"></span></button>
   </div>
 
-  <div class="chat-input-row" id="chatInputWrap">
-    <button id="emojiBtn" class="chat-tool-btn" title="Emoji"><i class="fas fa-smile"></i></button>
-    <input type="text" id="chatInput" placeholder="Ketik pesan... (Enter kirim)" maxlength="500" autocomplete="off"/>
-    <button id="chatSendBtn" class="chat-send-btn" aria-label="Kirim pesan">
-      <i class="fas fa-paper-plane"></i>
-    </button>
+  <div class="cx-reply" id="cxReply" hidden>
+    <span id="cxReplyIc"></span>
+    <div class="cx-reply-tx"><b id="cxReplyName"></b><span id="cxReplyText"></span></div>
+    <button type="button" class="cx-ib" id="cxReplyX" aria-label="Batalkan"></button>
   </div>
-</div>
+
+  <div class="cx-quick" id="cxQuick" hidden></div>
+  <div class="cx-files" id="cxFiles" hidden></div>
+
+  <footer class="cx-composer" id="cxComposer">
+    <button type="button" class="cx-tool" id="cxEmojiBtn" aria-label="Emoji" title="Emoji"></button>
+    <button type="button" class="cx-tool" id="cxAttachBtn" aria-label="Kirim foto" title="Kirim foto"></button>
+    <button type="button" class="cx-tool" id="cxQuickBtn" aria-label="Balasan cepat" title="Balasan cepat"></button>
+    <div class="cx-field"><textarea class="cx-input" id="cxInput" rows="1" maxlength="1000" placeholder="Ketik pesan…" enterkeyhint="send" autocomplete="off" aria-label="Tulis pesan"></textarea></div>
+    <button type="button" class="cx-send" id="cxSend" aria-label="Kirim pesan" disabled></button>
+    <input type="file" id="cxFileGallery" accept="image/*" multiple hidden>
+    <input type="file" id="cxFileCamera" accept="image/*" capture="environment" hidden>
+  </footer>
+
+  <div class="cx-drop"><svg class="cx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>Lepas foto untuk dikirim</div>
+</section>
 
 <!-- ===== MODALS ===== -->
 
@@ -570,6 +579,7 @@ window.__LOADER_MS = 4000;
 </script>
 
 <script src="jd.js" defer></script>
+<script src="chat2027.js" defer></script>
 <script src="offline-plus.js" defer></script>
 <script src="mobile-table.js" defer></script>
 
