@@ -75,3 +75,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Tampilan: header bergaris aksen gradien + logo squircle + label "SISTEM BENYORIKI.COM", gelembung masuk berupa kartu halus & keluar bergradien indigo→turquoise, avatar squircle gradien, pil tanggal/pesan baru, komposer kapsul + tombol kirim bercahaya, menu/popover/dialog/lembar aksi membulat, FAB squircle. Terang = Pearl Nexus, gelap = Midnight Nexus.
 - Ringan: gradien & bayangan statis; satu-satunya animasi berulang = cincin titik online (transform/opacity), mati di html.lite.
 - Rollback: kembalikan chat2027.css v37cx02 (tema ala WhatsApp).
+
+## v37cx04 — Chat Grup Real Time: HUD futuristik, senada tema website
+- Hanya `chat2027.css` (ditulis ulang, 50 KB, tanpa gambar) + `sw.js` VERSION v37cx04. JS/HTML/ID/class tidak diubah.
+- 4 palet otomatis: Minggu 2026 = Azure Night (navy-biru-violet, sama dengan ui-core.css) gelap/terang; Minggu 2027 = NEXUS Midnight/Pearl (turquoise-indigo). Terang/gelap mengikuti body.formal-theme.
+- Baru: latar aurora + kisi garis memudar, header HUD (garis aksen, logo bercincin, pil status online), gelembung berkilau, pil tanggal berbingkai gradien, penanda "Pesan baru" bergaris, komposer dock kapsul melayang (cincin fokus, tombol kirim bulat bercahaya), kartu balasan/lampiran melayang, empty-state berorbit.
+- Mode ringan (html.lite): kisi & animasi dimatikan. Rollback: chat2027.css v37cx03/v37cx02.
