@@ -80,7 +80,37 @@
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function isMobile() { return window.innerWidth <= 768; }
+  /* Mode tampilan: "mobile" = layar penuh ala WhatsApp. Termasuk HP yang membuka "Situs desktop"
+     (lebar halaman 980px tetapi layar fisik < 600px) -> panel diskalakan agar tulisan tetap terbaca. */
+  function calcMode() {
+    var iw = window.innerWidth || 1024, sw = 0;
+    try { sw = Math.min(screen.width || 0, screen.height || 0); } catch (e) { }
+    var phone = !!(COARSE && sw && sw <= 600);
+    var vw = (window.visualViewport && window.visualViewport.width) || iw;
+    S.mobile = iw <= 768 || phone;
+    S.ph = phone && iw > 768;
+    S.f = S.ph && sw ? clamp(vw / sw, 1, 4) : 1;
+    var h = document.documentElement;
+    h.classList.toggle("cx-m", S.mobile); h.classList.toggle("cx-ph", S.ph);
+    h.style.setProperty("--cx-f", S.f.toFixed(3));
+  }
+  function isMobile() { return !!S.mobile; }
+  function fit(node) {
+    if (!node) return;
+    var st = node.style;
+    if (!S.mobile) { st.left = st.top = st.width = st.height = st.right = st.bottom = st.transform = st.transformOrigin = ""; return; }
+    var vv = window.visualViewport, f = S.f || 1;
+    var w = vv ? vv.width : window.innerWidth, h = vv ? vv.height : window.innerHeight;
+    st.left = (vv ? vv.offsetLeft : 0) + "px"; st.top = (vv ? vv.offsetTop : 0) + "px"; st.right = "auto"; st.bottom = "auto";
+    st.width = (w / f) + "px"; st.height = (h / f) + "px";
+    st.transformOrigin = "0 0"; st.transform = f > 1.01 ? "scale(" + f + ")" : "";
+  }
+  function relayout() {
+    calcMode();
+    var p = $("chatPanel"); if (!p) return;
+    if (S.open) { fit(p); fit($("cxLb")); if (S.mobile && S.atBottom) scrollBottom(false); }
+    else if (!S.mobile) fit(p);
+  }
   function isAdminNow() { try { return !!isAdmin; } catch (e) { return false; } }
   function nk(n) { return String(n || "anon").replace(/[.#$\/\[\]\s]+/g, "_").slice(0, 30) || "anon"; }
   function hue(n) { var h = 7; n = String(n || ""); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return h; }
@@ -213,22 +243,19 @@
     window.addEventListener("pagehide", function () { if (S.me && window.firebaseSet && window.db) { try { window.firebaseSet(window.firebaseRef(window.db, "presence/" + nk(S.me)), null); } catch (e) { } } });
 
     // keyboard HP (iOS/Android): sesuaikan tinggi panel
+    calcMode();
     if (window.visualViewport) {
-      var onVV = function () {
-        if (!S.open || !isMobile()) { panel.style.height = ""; panel.style.top = ""; return; }
-        panel.style.height = window.visualViewport.height + "px";
-        panel.style.top = window.visualViewport.offsetTop + "px";
-        panel.style.bottom = "auto";
-        if (S.atBottom) scrollBottom(false);
-      };
-      window.visualViewport.addEventListener("resize", onVV);
-      window.visualViewport.addEventListener("scroll", onVV);
-      S.onVV = onVV;
+      window.visualViewport.addEventListener("resize", relayout);
+      window.visualViewport.addEventListener("scroll", function () { if (S.open && S.mobile) fit(panel), fit($("cxLb")); });
     }
+    window.addEventListener("resize", relayout);
+    window.addEventListener("orientationchange", function () { setTimeout(relayout, 250); });
+    S.onVV = relayout;
 
     S.wide = lsGet("cxWide") === "1"; panel.classList.toggle("cx-wide", S.wide); updateWideIcon();
     S.sound = lsGet("cxSound") !== "0";
     S.me = lsGet("chatNama") || "";
+    S.lastRead = +lsGet("cxLastRead") || 0;
     var draft = lsGet("cxDraft"); if (draft) { ta.value = draft; autoGrow(); }
     updateSend();
     return true;
@@ -242,7 +269,9 @@
     S.open = true; setOpenFlag(true);
     panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
     document.body.classList.add("cx-open");
-    if (isMobile()) { document.documentElement.classList.add("cx-lock"); pushHist(); if (S.onVV) S.onVV(); }
+    calcMode();
+    if (isMobile()) { document.documentElement.classList.add("cx-lock"); pushHist(); }
+    fit(panel);
     var b = $("chatBadge"); if (b) b.style.display = "none";
     S.unread = 0; setBadge(0);
     if (!S.me && S.started) showOnboard(false);
@@ -264,7 +293,7 @@
     panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("cx-open");
     document.documentElement.classList.remove("cx-lock");
-    panel.style.height = ""; panel.style.top = ""; panel.style.bottom = "";
+    var ps = panel.style; ps.height = ps.top = ps.bottom = ps.left = ps.right = ps.width = ps.transform = ps.transformOrigin = "";
     toggleSearch(false);
     stopTyping();
     if (S.hs && !fromPop) { S.hs = false; try { history.back(); } catch (e) { } }
@@ -414,7 +443,7 @@
     var st = !S.msgs[id] ? (m._st || "sending") : "ok";
     var html = "";
     if (!mine) html += '<div class="cx-av" style="--h:' + h + '" aria-hidden="true">' + esc(initials(m.nama)) + "</div>";
-    html += '<div class="cx-bub"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
+    html += '<div class="cx-bub' + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
     if (m.replyTo) {
       var rp = m.replyTo.img && !m.replyTo.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : (m.replyTo.pesan || "");
       html += '<button type="button" class="cx-quote"' + (m.replyTo.id ? ' data-jump="' + esc(m.replyTo.id) + '"' : "") + "><b>" + esc(m.replyTo.nama) + "</b><span>" + esc(String(rp).substring(0, 90)) + "</span></button>";
@@ -556,8 +585,12 @@
   function setPin(m, id) {
     if (!window.firebaseSet) return;
     var val = m ? { id: id, nama: m.nama, pesan: String(m.pesan || "").slice(0, 120), img: !!m.img, by: S.me, ts: Date.now() } : null;
+    var before = S.pin;
     S.pin = val; renderPin();
-    window.firebaseSet(window.firebaseRef(window.db, "chatPin"), val).catch(function () { toast("Gagal menyematkan — cek aturan Firebase"); });
+    window.firebaseSet(window.firebaseRef(window.db, "chatPin"), val).catch(function () {
+      S.pin = before; renderPin();   /* jangan tampilkan sematan yang sebenarnya tidak tersimpan */
+      toast("Gagal menyematkan — tambahkan aturan chatPin di Firebase");
+    });
   }
 
   /* ---------- pencarian ---------- */
@@ -700,7 +733,7 @@
       (v ? '<a class="cx-ib" id="cxLbDl" title="Simpan foto" download="' + esc("chat-" + nk(m.nama) + "-" + m.waktu + (v.indexOf("image/webp") > 4 ? ".webp" : ".jpg")) + '" href="' + esc(v) + '">' + ic("download") + "</a>" : "") +
       '<button type="button" class="cx-ib" id="cxLbX" aria-label="Tutup">' + ic("x") + '</button></div><div class="cx-lb-stage" id="cxLbStage">' +
       (v ? '<img alt="Foto" src="' + esc(v) + '">' : '<div class="cx-lb-load"></div>') + "</div>";
-    document.body.appendChild(lb);
+    document.body.appendChild(lb); fit(lb);
     lb.querySelector("#cxLbX").addEventListener("click", closeLightbox);
     var st = lb.querySelector("#cxLbStage");
     st.addEventListener("click", function (e) { if (e.target.tagName === "IMG") st.classList.toggle("zoom"); else closeLightbox(); });
@@ -823,12 +856,12 @@
     var now = Date.now(); m.pesan = text.slice(0, 1000); m.edited = now; render();
     window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/pesan"), m.pesan).then(function () {
       return window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/edited"), now);
-    }).catch(function () { toast("Gagal menyimpan perubahan"); });
+    }).catch(function () { toast("Gagal menyimpan perubahan"); fallbackPollOnce(); });
   }
   function delMsg(id) {
     var m = getMsg(id); if (!m) return;
     delete S.msgs[id]; delete S.pend[id]; S.ids = S.ids.filter(function (k) { return k !== id; }); render();
-    window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), null).catch(function () { toast("Gagal menghapus"); });
+    window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), null).catch(function () { toast("Gagal menghapus"); fallbackPollOnce(); });
     var r = raw(); if (m.img && r) r.set(r.ref(window.db, "chatImg/" + id), null).catch(function () { });
     if (S.pin && S.pin.id === id) setPin(null);
     toast("Pesan dihapus");
@@ -840,7 +873,7 @@
     var had = !!m.rx[e][k]; if (had) delete m.rx[e][k]; else m.rx[e][k] = 1;
     if (!Object.keys(m.rx[e]).length) delete m.rx[e];
     render(); vib(6);
-    window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/rx/" + e + "/" + k), had ? null : 1).catch(function () { toast("Reaksi gagal"); });
+    window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/rx/" + e + "/" + k), had ? null : 1).catch(function () { toast("Reaksi gagal"); fallbackPollOnce(); });
   }
 
   /* ==========================================================================
@@ -865,7 +898,7 @@
     }, { passive: true });
     box.addEventListener("touchmove", function (e) {
       if (!row) return;
-      var x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      var fz = S.f || 1, x = (e.touches[0].clientX - sx) / fz, y = (e.touches[0].clientY - sy) / fz;   /* bagi skala agar jarak geser sama di mode "Situs desktop" */
       if (!moved && (Math.abs(x) > 8 || Math.abs(y) > 8)) { moved = true; clearTimeout(lp); }
       if (moved && Math.abs(x) > Math.abs(y) * 1.4 && x > 0) {
         dx = Math.min(x, 90); swiped = dx > 60; bub.style.transition = "none"; bub.style.transform = "translateX(" + dx + "px)"; row.classList.add("swiping");

@@ -32,3 +32,11 @@ emoji, suara notifikasi (bisa dimatikan), mode lebar di PC, tombol Back HP menut
 
 ## Rollback
 Kembalikan index.html, jd.js, sw.js, offline-plus.js dari zip v36nx04; hapus chat2027.css/js.
+
+## v37cx02 — perbaikan bug + tampilan ala WhatsApp
+- Chat di HP yang membuka "Situs desktop" kini layar penuh & terbaca (sebelumnya jendela kecil).
+- Penanda pesan belum dibaca tersimpan lagi (cxLastRead dipulihkan).
+- Sematan yang ditolak server dibatalkan di layar; edit/hapus/reaksi gagal disinkronkan ulang.
+- Foto tanpa keterangan tidak lagi mengecil; penanda tanggal tidak lagi bertumpuk.
+- Latar wallpaper doodle, gelembung berekor, warna hijau ala WhatsApp (gelap & terang).
+- Rules Firebase lengkap: lihat firebase-rules.json (tambahan chatImg & chatPin).

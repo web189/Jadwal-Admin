@@ -69,3 +69,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - File baru `ui-schedule-pro.css` (dimuat terakhir). Urutan halaman: tabel → Hari Libur/Cuti Bersama → statistik → keterangan → progres (HP, PC, dan tema 2027; di PC 2027 kotak libur & keterangan tidak lagi berdampingan).
 - Kotak libur menjadi kartu (kotak tanggal | jenis + nama), merah = Libur Nasional, kuning = Cuti Bersama; terang & gelap. `mobile-table.js` mengubah susunan teks tiap baris (isi tetap sama).
 - Tabel HP: avatar dihapus (titik hijau = sedang bertugas), kolom nama lebih lebar sehingga nama utuh, baris 56px, chip rounded-square, kolom libur/cuti/akhir pekan diberi warna halus, header angka tanggal besar. Warna chip tidak diubah. SW cache v36nx04.
+
+## v37cx03 — Chat Grup Real Time bergaya NEXUS 2027
+- Hanya `chat2027.css` yang ditulis ulang (61 KB → 44 KB, tanpa gambar latar data-URI) + `sw.js` VERSION v37cx03. `chat2027.js`, `index.html`, ID & class tidak diubah.
+- Tampilan: header bergaris aksen gradien + logo squircle + label "SISTEM BENYORIKI.COM", gelembung masuk berupa kartu halus & keluar bergradien indigo→turquoise, avatar squircle gradien, pil tanggal/pesan baru, komposer kapsul + tombol kirim bercahaya, menu/popover/dialog/lembar aksi membulat, FAB squircle. Terang = Pearl Nexus, gelap = Midnight Nexus.
+- Ringan: gradien & bayangan statis; satu-satunya animasi berulang = cincin titik online (transform/opacity), mati di html.lite.
+- Rollback: kembalikan chat2027.css v37cx02 (tema ala WhatsApp).
