@@ -360,7 +360,11 @@ body.cc .hmenu-btn.btn-danger:hover { background: rgba(251, 113, 133, .16); }
 
 body.cc .hmenu-foot { margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: rgba(255, 255, 255, .05); border: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 2px; font: 500 11.5px/1.4 var(--f-body); color: var(--sb-dim); }
 body.cc .hmenu-foot span:first-child { color: #fff; font-weight: 700; font-size: 12.5px; }
-body.cc .hmenu-foot::after { content: "Website Developer by @benyoriki"; }
+body.cc .hmenu-foot .hf-by { margin-top: 2px; }
+body.cc .hmenu-foot .hf-by a, body.cc a.hacker-name { display: inline-block; padding: 3px 1px; color: var(--sb-accent, var(--accent-hi, #a9baff)); font-weight: 700; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .15s, color .15s; }
+body.cc .hmenu-foot .hf-by a:hover, body.cc .hmenu-foot .hf-by a:focus-visible { color: #fff; border-bottom-color: currentColor; outline: none; }
+body.cc a.hacker-name { color: var(--accent); }
+body.cc a.hacker-name:hover, body.cc a.hacker-name:focus-visible { border-bottom-color: currentColor; outline: none; }
 body.cc .hf-esc kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--sb-line); background: var(--sb-hover); font: 600 10.5px var(--f-mono); color: var(--sb-text); }
 
 /* sidebar permanen di layar lebar */

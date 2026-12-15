@@ -81,3 +81,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - 4 palet otomatis: Minggu 2026 = Azure Night (navy-biru-violet, sama dengan ui-core.css) gelap/terang; Minggu 2027 = NEXUS Midnight/Pearl (turquoise-indigo). Terang/gelap mengikuti body.formal-theme.
 - Baru: latar aurora + kisi garis memudar, header HUD (garis aksen, logo bercincin, pil status online), gelembung berkilau, pil tanggal berbingkai gradien, penanda "Pesan baru" bergaris, komposer dock kapsul melayang (cincin fokus, tombol kirim bulat bercahaya), kartu balasan/lampiran melayang, empty-state berorbit.
 - Mode ringan (html.lite): kisi & animasi dimatikan. Rollback: chat2027.css v37cx03/v37cx02.
+
+## v37cx05 — penyempurnaan chat + menu/footer
+- Menu "Uang Ritase" dihapus dari sidebar (index.html).
+- Teks "Website Developer by @benyoriki" diganti "Sistem & Website benyoriki.com" (benyoriki.com bisa diklik, buka tab baru) di: footer sidebar (dulu CSS ::after, kini elemen `.hf-by` di index.html; ui-core.css), footer halaman (`.cyber-signature`), dan loading screen (teks "Sistem & Website").
+- Chat (chat2027.css + 1 baris di chat2027.js: class `cx-hasimg` pada bubble berfoto): header HP lebih ringkas & tombol tanpa bingkai, scrollbar HP disembunyikan, bingkai foto tipis dengan teks/jam rapi di bawah foto, tautan berbentuk chip beribu ikon rantai, bayangan lembut tepi atas/bawah daftar pesan.
+- sw.js VERSION v37cx05.

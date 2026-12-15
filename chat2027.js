@@ -443,7 +443,7 @@
     var st = !S.msgs[id] ? (m._st || "sending") : "ok";
     var html = "";
     if (!mine) html += '<div class="cx-av" style="--h:' + h + '" aria-hidden="true">' + esc(initials(m.nama)) + "</div>";
-    html += '<div class="cx-bub' + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
+    html += '<div class="cx-bub' + (m.img ? " cx-hasimg" : "") + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
     if (m.replyTo) {
       var rp = m.replyTo.img && !m.replyTo.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : (m.replyTo.pesan || "");
       html += '<button type="button" class="cx-quote"' + (m.replyTo.id ? ' data-jump="' + esc(m.replyTo.id) + '"' : "") + "><b>" + esc(m.replyTo.nama) + "</b><span>" + esc(String(rp).substring(0, 90)) + "</span></button>";
