@@ -8,6 +8,8 @@
      node terpisah chatImg/<id> dan dimuat malas (lazy) -> daftar chat tetap ringan.
    • Reaksi, balas (swipe), edit, hapus, sematkan, cari, mengetik, online,
      draf, balasan cepat, emoji, lightbox foto, drag-drop & paste foto.
+   • Kirim dokumen & video (v37cx08): file dipecah jadi potongan base64 di
+     chatFile/<id>/<n>, diunduh hanya saat diketuk. Tanpa library.
    Tidak memakai library. Aman Chrome 109 / Windows 7.
    ========================================================================== */
 (function () {
@@ -21,6 +23,11 @@
   var IMG_TTL = 7 * 864e5;      // foto otomatis dihapus setelah 7 hari
   var MAX_B64 = 230000;         // batas ukuran foto setelah kompres (karakter base64)
   var MAX_PHOTOS = 5;
+  var MAX_DOC = 8 * 1048576;    // dokumen maks 8 MB
+  var MAX_VID = 16 * 1048576;   // video maks 16 MB
+  var CHUNK = 180000;           // byte per potongan (kelipatan 3 -> 240000 karakter base64)
+  var FILE_TTL = 7 * 864e5;     // dokumen/video otomatis dihapus setelah 7 hari
+  var BLOCKED = /\.(exe|bat|cmd|com|msi|scr|pif|vbs|vbe|js|jse|wsf|jar|apk|ps1|hta|lnk|dll|reg|sh)$/i;
   var NOEMO = !!window.__NOEMOJI;
   var RX = NOEMO ? ["+1", "<3", ":D", "!!", "OK", "Siap"] : ["👍", "❤️", "😂", "😮", "🙏", "✅"];
   var QUICK = NOEMO
@@ -60,7 +67,11 @@
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
     bellOff: '<path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13A17 17 0 0 1 18 8a6 6 0 0 0-9.3-5"/><path d="M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="m1 1 22 22"/>',
     user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'
+    alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    film: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    play: '<path d="M7 4.5v15l13-7.5z"/>',
+    clip: '<path d="m21 11-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2L9.9 16.9a1.8 1.8 0 0 1-2.6-2.6L15 6.6"/>'
   };
   function ic(n, c) { return '<svg class="cx-i ' + (c || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; }
 
@@ -70,6 +81,7 @@
     open: false, loaded: false, started: false, conn: true, sound: true, wide: false,
     lastRead: 0, unreadFrom: 0, unread: 0, replyTo: null, editId: null, files: [],
     imgs: {}, imgOrder: [], gone: {}, imgQ: [], imgBusy: 0, search: "", atBottom: true, newBelow: 0,
+    up: {}, dl: {}, blobs: {}, blobOrder: [], fgone: {}, fdel: {}, lbUrl: "",
     hs: false, io: null, lastTypeW: 0, typeT: 0, hbT: 0, prunedOnce: false, firstRender: true, popId: null
   };
 
@@ -126,7 +138,7 @@
   function newId() { return "msg_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5); }
   function setOpenFlag(v) { try { chatOpen = v; } catch (e) { } }
   function setGlobalName(n) { try { currentUserName = n; } catch (e) { } }
-  function preview(m) { return m.img && !m.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : (m.pesan || ""); }
+  function preview(m) { return m.img && !m.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : m.file && !m.pesan ? fTxt(m) : (m.pesan || ""); }
   function raw() { return (window.__fbRaw && window.db && !window.__fbOffline) ? window.__fbRaw : null; }
   function toast(t) {
     var p = $("chatPanel"); if (!p) return;
@@ -183,10 +195,14 @@
     $("cxMenuBtn").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
     $("cxSend").addEventListener("click", send);
     $("cxEmojiBtn").addEventListener("click", function (e) { e.stopPropagation(); togglePicker("emoji"); });
-    $("cxAttachBtn").addEventListener("click", function (e) { e.stopPropagation(); if (COARSE) togglePicker("attach"); else $("cxFileGallery").click(); });
+    $("cxAttachBtn").addEventListener("click", function (e) { e.stopPropagation(); togglePicker("attach"); });
     $("cxQuickBtn").addEventListener("click", function () { var q = $("cxQuick"); q.hidden = !q.hidden; this.classList.toggle("on", !q.hidden); closePickers(); });
     $("cxFileGallery").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
     $("cxFileCamera").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
+    ensureFileInputs();
+    $("cxFileDoc").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
+    $("cxFileVideo").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
+    var ab = $("cxAttachBtn"); ab.setAttribute("aria-label", "Lampirkan foto, video, dokumen"); ab.title = "Lampirkan";
     $("cxReplyX").addEventListener("click", cancelCompose);
     $("cxPinX").addEventListener("click", function (e) { e.stopPropagation(); setPin(null); });
     $("cxPin").addEventListener("click", function () { if (S.pin && S.pin.id) jumpTo(S.pin.id); });
@@ -305,9 +321,31 @@
 
   /* ---------- badge ---------- */
   function setBadge(n) {
-    var b = $("chatBadge"); if (!b) return;
-    if (n > 0) { b.style.display = "flex"; b.textContent = n > 99 ? "99+" : n; b.classList.add("pulse"); }
-    else { b.style.display = "none"; b.classList.remove("pulse"); }
+    n = +n || 0; var txt = n > 99 ? "99+" : String(n);
+    var b = $("chatBadge");
+    if (b) {
+      if (n > 0) { b.style.display = "flex"; b.textContent = txt; b.classList.add("pulse"); }
+      else { b.style.display = "none"; b.classList.remove("pulse"); }
+    }
+    /* lencana angka di menu bawah HP (seperti WhatsApp) */
+    var nb = $("mobileNavBadge");
+    if (nb) {
+      var btn = nb.parentNode;
+      if (n > 0) {
+        var ch = nb.textContent !== txt; nb.textContent = txt; nb.style.display = "flex";
+        if (ch) { nb.classList.remove("cx-bump"); void nb.offsetWidth; nb.classList.add("cx-bump"); }
+        if (btn) { btn.classList.add("has-unread"); btn.setAttribute("aria-label", "Chat, " + n + " pesan belum dibaca"); }
+      } else {
+        nb.style.display = "none"; nb.classList.remove("cx-bump");
+        if (btn) { btn.classList.remove("has-unread"); btn.removeAttribute("aria-label"); }
+      }
+    }
+    /* judul tab "(5) Jadwal Admin…" + angka di ikon aplikasi terpasang (PWA) */
+    try { var base = document.title.replace(/^\(\d+\+?\)\s*/, ""); document.title = n > 0 ? "(" + txt + ") " + base : base; } catch (e) { }
+    try {
+      if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () { });
+      else if (n <= 0 && navigator.clearAppBadge) navigator.clearAppBadge().catch(function () { });
+    } catch (e) { }
   }
 
   /* ==========================================================================
@@ -343,7 +381,7 @@
     S.cacheT = setTimeout(function () {
       S.cacheT = 0;
       try {
-        var o = {}; S.ids.slice(-60).forEach(function (k) { var m = S.msgs[k]; o[k] = { nama: m.nama, pesan: m.pesan, waktu: m.waktu, replyTo: m.replyTo, img: m.img ? { w: m.img.w, h: m.img.h } : undefined, edited: m.edited }; });
+        var o = {}; S.ids.slice(-60).forEach(function (k) { var m = S.msgs[k]; o[k] = { nama: m.nama, pesan: m.pesan, waktu: m.waktu, replyTo: m.replyTo, img: m.img ? { w: m.img.w, h: m.img.h } : undefined, edited: m.edited, lp: m.lp, file: m.file }; });
         var j = JSON.stringify(o); if (j.length < 120000) lsSet("cxCache", j);
       } catch (e) { }
     }, 3000);
@@ -363,7 +401,7 @@
 
     var others = fresh.filter(function (k) { return S.msgs[k].nama !== S.me; });
     if (others.length && (!S.open || document.hidden)) notify(others);
-    if (!S.open) {
+    if (!S.open || document.hidden) {
       S.unread = ids.filter(function (k) { return S.msgs[k].nama !== S.me && S.msgs[k].waktu > S.lastRead; }).length;
       setBadge(S.unread);
     }
@@ -410,6 +448,7 @@
       var r = raw(), now = Date.now(), n = 0;
       S.ids.forEach(function (k) {
         var m = S.msgs[k];
+        if (m && m.file && now - m.waktu > FILE_TTL && !S.fdel[k] && n < 8) { n++; delFile(k); }
         if (m && m.img && now - m.waktu > IMG_TTL && n < 8) { n++; S.gone[k] = 1; markGone(null, k); if (r) r.set(r.ref(window.db, "chatImg/" + k), null).catch(function () { }); }
       });
       if (S.ids.length > MAX_KEEP) {
@@ -417,6 +456,7 @@
         cut.forEach(function (k) {
           window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + k), null).catch(function () { });
           if (S.msgs[k] && S.msgs[k].img && r) r.set(r.ref(window.db, "chatImg/" + k), null).catch(function () { });
+          if (S.msgs[k] && S.msgs[k].file) delFile(k);
         });
       }
     } catch (e) { }
@@ -434,7 +474,7 @@
 
   function sigOf(id, m) {
     var st = !S.msgs[id] ? (m._st || "sending") : "ok";
-    return [m.nama, m.pesan, m.edited || 0, JSON.stringify(m.rx || 0), m.replyTo ? (m.replyTo.id || "") + (m.replyTo.pesan || "") : "", m.img ? 1 : 0, st, S.me === m.nama ? 1 : 0, mentionsMe(m) ? 1 : 0, S.pin && S.pin.id === id ? 1 : 0].join("\u0001");
+    return [m.nama, m.pesan, m.edited || 0, JSON.stringify(m.rx || 0), m.replyTo ? (m.replyTo.id || "") + (m.replyTo.pesan || "") : "", m.img ? 1 : 0, m.file ? m.file.n + (m.file.s || 0) : 0, m.lp && m.lp.u ? m.lp.u + (m.lp.t || "") : 0, st, S.me === m.nama ? 1 : 0, mentionsMe(m) ? 1 : 0, S.pin && S.pin.id === id ? 1 : 0].join("\u0001");
   }
   function mentionsMe(m) { return !!(S.me && m.nama !== S.me && m.pesan && new RegExp("@" + S.me.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w])", "i").test(m.pesan)); }
 
@@ -443,7 +483,7 @@
     var st = !S.msgs[id] ? (m._st || "sending") : "ok";
     var html = "";
     if (!mine) html += '<div class="cx-av" style="--h:' + h + '" aria-hidden="true">' + esc(initials(m.nama)) + "</div>";
-    html += '<div class="cx-bub' + (m.img ? " cx-hasimg" : "") + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
+    html += '<div class="cx-bub' + (m.img ? " cx-hasimg" : "") + (m.file ? " cx-hasfile" : "") + (m.lp ? " cx-haslp" : "") + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
     if (m.replyTo) {
       var rp = m.replyTo.img && !m.replyTo.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : (m.replyTo.pesan || "");
       html += '<button type="button" class="cx-quote"' + (m.replyTo.id ? ' data-jump="' + esc(m.replyTo.id) + '"' : "") + "><b>" + esc(m.replyTo.nama) + "</b><span>" + esc(String(rp).substring(0, 90)) + "</span></button>";
@@ -454,7 +494,9 @@
         (m.img.t ? '<img class="cx-tn" alt="" src="' + esc(m.img.t) + '">' : "") + '<img class="cx-fl" alt="Foto dari ' + esc(m.nama) + '" decoding="async"><span class="cx-spin"></span>' +
         '<span class="cx-gone" hidden>' + ic("image") + " Foto sudah kedaluwarsa</span></button>";
     }
-    if (m.pesan) html += '<div class="cx-txt">' + fmt(m.pesan) + "</div>";
+    if (m.file && typeof m.file === "object" && m.file.n) html += fCardHTML(id, m, mine);
+    if (m.lp && typeof m.lp === "object") html += lpCardHTML(m.lp, false);
+    if (m.pesan && !(m.lp && m.lp.u && String(m.pesan).trim() === m.lp.u)) html += '<div class="cx-txt">' + fmt(m.pesan) + "</div>";
     var rx = m.rx && typeof m.rx === "object" ? m.rx : null;
     if (rx) {
       var chips = "";
@@ -507,7 +549,9 @@
           want.push(dn); lastDay = dk; prev = null;
         }
         if (S.unreadFrom && !placed && m.nama !== S.me && m.waktu > S.unreadFrom) {
-          var un = S.nodes.__unread || (S.nodes.__unread = el("div", "cx-unread", "Pesan baru")); want.push(un); placed = true; prev = null;
+          var un = S.nodes.__unread || (S.nodes.__unread = el("div", "cx-unread", "Pesan baru")), uc = 0;
+          ids.forEach(function (k2) { var m2 = getMsg(k2); if (m2 && m2.nama !== S.me && m2.waktu > S.unreadFrom) uc++; });
+          un.textContent = uc + (uc === 1 ? " pesan belum dibaca" : " pesan belum dibaca"); want.push(un); placed = true; prev = null;
         }
         var row = rowEl(id, m);
         var cont = !!(prev && prev.nama === m.nama && (m.waktu - prev.waktu) < 300000);
@@ -584,7 +628,7 @@
   }
   function setPin(m, id) {
     if (!window.firebaseSet) return;
-    var val = m ? { id: id, nama: m.nama, pesan: String(m.pesan || "").slice(0, 120), img: !!m.img, by: S.me, ts: Date.now() } : null;
+    var val = m ? { id: id, nama: m.nama, pesan: String(m.pesan || (m.file ? fTxt(m) : "")).slice(0, 120), img: !!m.img, by: S.me, ts: Date.now() } : null;
     var before = S.pin;
     S.pin = val; renderPin();
     window.firebaseSet(window.firebaseRef(window.db, "chatPin"), val).catch(function () {
@@ -606,7 +650,7 @@
     box.classList.toggle("cx-searching", !!q);
     var n = 0, rows = box.querySelectorAll(".cx-row");
     for (var i = 0; i < rows.length; i++) {
-      var r = rows[i], m = getMsg(r.dataset.id), hit = !q || (m && ((m.pesan || "").toLowerCase().indexOf(q) > -1 || (m.nama || "").toLowerCase().indexOf(q) > -1));
+      var r = rows[i], m = getMsg(r.dataset.id), hit = !q || (m && ((m.pesan || "").toLowerCase().indexOf(q) > -1 || (m.nama || "").toLowerCase().indexOf(q) > -1 || (m.file && String(m.file.n || "").toLowerCase().indexOf(q) > -1)));
       r.hidden = !hit; if (q && hit) n++;
     }
     var c = $("cxCount"); if (c) c.textContent = q ? n + " cocok" : "";
@@ -673,8 +717,12 @@
 
   function addFiles(list) {
     if (!list || !list.length) return;
-    if (!raw()) { toast("Kirim foto butuh koneksi internet"); return; }
-    var arr = Array.prototype.slice.call(list).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name || ""); });
+    if (!raw()) { toast("Kirim file butuh koneksi internet"); return; }
+    var all = Array.prototype.slice.call(list), isImg = function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name || ""); };
+    var oth = all.filter(function (f) { return !isImg(f); });
+    if (oth.length) { addDoc(oth[0]); if (oth.length > 1 || all.length > oth.length) toast("Satu dokumen/video sekali kirim"); return; }
+    if (S.files.some(function (f) { return f.kind; })) { S.files = []; }
+    var arr = all;
     if (!arr.length) { toast("File bukan foto"); return; }
     if (S.files.length + arr.length > MAX_PHOTOS) { toast("Maksimal " + MAX_PHOTOS + " foto sekali kirim"); arr = arr.slice(0, Math.max(0, MAX_PHOTOS - S.files.length)); }
     arr.forEach(function (f) {
@@ -691,10 +739,205 @@
     S.files = S.files.filter(function (f) { if (f.key === key && f.url) { try { URL.revokeObjectURL(f.url); } catch (e) { } } return f.key !== key; });
     renderFiles(); updateSend();
   }
+  /* ===== DOKUMEN & VIDEO (v37cx08) ===== */
+  function ensureFileInputs() {
+    var host = $("cxComposer") || document.body;
+    [["cxFileDoc", ""], ["cxFileVideo", "video/*"]].forEach(function (a) {
+      if ($(a[0])) return; var i = document.createElement("input"); i.type = "file"; i.id = a[0]; i.hidden = true; if (a[1]) i.accept = a[1]; host.appendChild(i);
+    });
+  }
+  function fExt(n) { var m = /\.([A-Za-z0-9]{1,5})$/.exec(n || ""); return m ? m[1].toLowerCase() : ""; }
+  function fKind(f) { return /^video\//.test(f.type || "") || /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i.test(f.name || "") ? "vid" : "doc"; }
+  function fSize(b) { b = +b || 0; return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+  function fClass(ext) { return /^(pdf)$/.test(ext) ? "pdf" : /^(docx?|rtf|odt)$/.test(ext) ? "doc" : /^(xlsx?|csv|ods)$/.test(ext) ? "xls" : /^(pptx?|odp)$/.test(ext) ? "ppt" : /^(zip|rar|7z|tar|gz)$/.test(ext) ? "zip" : /^(txt|log|md|json|xml)$/.test(ext) ? "txt" : "etc"; }
+  function fSafe(n) { n = String(n || "file").replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/^\.+/, "").slice(0, 100); return n || "file"; }
+  function fMime(f) { var m = String(f.m || ""); if (f.k === "vid") return /^video\/(mp4|webm|ogg|quicktime|3gpp|x-matroska)$/.test(m) ? m : "video/mp4"; return "application/octet-stream"; }
+  function fTxt(m) { return m.file && m.file.k === "vid" ? (NOEMO ? "[Video]" : "🎬 Video") + (m.file.n ? " " + m.file.n : "") : (NOEMO ? "[Dokumen] " : "📄 ") + (m.file ? m.file.n : ""); }
+  function fDur(d) { d = Math.round(+d || 0); if (!d) return ""; return Math.floor(d / 60) + ":" + ("0" + (d % 60)).slice(-2); }
+  function poster(f) {
+    return new Promise(function (res) {
+      var u, v, done = false, fin = function (o) { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (e) { } try { v.removeAttribute("src"); v.load(); } catch (e) { } res(o || {}); };
+      try {
+        u = URL.createObjectURL(f); v = document.createElement("video"); v.muted = true; v.preload = "metadata"; v.playsInline = true; v.setAttribute("playsinline", "");
+        v.onloadedmetadata = function () { var d = v.duration || 0; try { v.currentTime = Math.min(1, d / 3) || 0; } catch (e) { fin({ d: d }); } };
+        v.onseeked = function () {
+          try {
+            var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return fin({ d: v.duration });
+            var sc = Math.min(1, 150 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+            c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); fin({ th: c.toDataURL("image/jpeg", .5), w: w, h: h, d: v.duration });
+          } catch (e) { fin({ d: v.duration }); }
+        };
+        v.onerror = function () { fin({}); }; setTimeout(function () { fin({}); }, 4500); v.src = u;
+      } catch (e) { fin({}); }
+    });
+  }
+  function addDoc(f) {
+    if (!f) return;
+    var name = fSafe(f.name || "file"), kind = fKind(f);
+    if (BLOCKED.test(name)) { toast("Jenis file ini tidak diizinkan (berbahaya)"); return; }
+    if (!f.size) { toast("File kosong"); return; }
+    if (f.size > (kind === "vid" ? MAX_VID : MAX_DOC)) { toast((kind === "vid" ? "Video" : "Dokumen") + " terlalu besar (maks " + (kind === "vid" ? 16 : 8) + " MB). Kirim lewat link Drive saja."); return; }
+    S.files.forEach(function (x) { if (x.url) { try { URL.revokeObjectURL(x.url); } catch (e) { } } });
+    var item = { key: Math.random().toString(36).slice(2), kind: kind, file: f, name: name, size: f.size, mime: f.type || "", state: kind === "vid" ? "work" : "ready" };
+    S.files = [item]; renderFiles(); updateSend();
+    if (kind === "vid") poster(f).then(function (o) { item.th = o.th; item.w = o.w; item.h = o.h; item.d = o.d; item.state = "ready"; renderFiles(); updateSend(); });
+    if (!COARSE) $("cxInput").focus();
+  }
+  function fCardHTML(id, m, mine) {
+    var f = m.file, ext = fExt(f.n), vid = f.k === "vid", up = S.up[id], dl = S.dl[id], have = !!S.blobs[id], gone = !!S.fgone[id] || (Date.now() - m.waktu > FILE_TTL);
+    var cls = "cx-fc " + (vid ? "k-vid" : "k-doc ext-" + fClass(ext)) + (up ? " is-up" : "") + (dl ? " is-dl" : "") + (have && !up ? " is-have" : "") + (gone && !have ? " is-gone" : "");
+    var p = up ? up.p : dl ? dl.p : 0;
+    var h = '<div class="' + cls + '" data-fid="' + esc(id) + '">';
+    if (vid) {
+      var w = clamp(+f.w || 16, 1, 4000), hh = clamp(+f.h || 9, 1, 4000), ar = clamp(w / hh, .6, 1.8);
+      h += '<button type="button" class="cx-fposter" data-fopen="' + esc(id) + '" style="aspect-ratio:' + ar.toFixed(3) + '" aria-label="Putar video">' + (f.t ? '<img alt="" src="' + esc(f.t) + '">' : "") +
+        '<span class="cx-fplay">' + ic("play", "cx-fill") + '</span>' + (f.d ? '<span class="cx-fdur">' + esc(fDur(f.d)) + "</span>" : "") + "</button>";
+    }
+    h += '<div class="cx-frow">' + (vid ? "" : '<button type="button" class="cx-fic" data-fopen="' + esc(id) + '" aria-label="Unduh"><b>' + esc((ext || "file").slice(0, 4).toUpperCase()) + "</b></button>") +
+      '<div class="cx-finfo"><span class="cx-fn">' + esc(f.n) + '</span><small><span class="cx-fst">' + fStatus(id, m) + "</span></small></div>" +
+      '<button type="button" class="cx-fact" ' + (up ? 'data-fcancel="' : 'data-fopen="') + esc(id) + '" aria-label="Aksi file">' + fActIcon(id, m) + "</button></div>" +
+      '<div class="cx-fbar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>';
+    return h;
+  }
+  function fStatus(id, m) {
+    var f = m.file, up = S.up[id], dl = S.dl[id], gone = !!S.fgone[id] || (Date.now() - m.waktu > FILE_TTL);
+    if (up) return "Mengirim " + Math.round(up.p * 100) + "% · " + fSize(f.s);
+    if (dl) return "Mengunduh " + Math.round(dl.p * 100) + "% · " + fSize(f.s);
+    if (S.blobs[id]) return fSize(f.s) + (f.k === "vid" ? " · ketuk untuk putar" : " · ketuk untuk simpan");
+    if (gone) return "Sudah kedaluwarsa";
+    var e = fExt(f.n); return fSize(f.s) + (e ? " · " + e.toUpperCase() : "");
+  }
+  function fActIcon(id, m) {
+    if (S.up[id]) return ic("x");
+    if (S.dl[id]) return '<span class="cx-spin2"></span>';
+    if (S.blobs[id]) return ic(m.file.k === "vid" ? "play" : "check", m.file.k === "vid" ? "cx-fill" : "");
+    return ic("download");
+  }
+  function fUI(id) {
+    var n = S.nodes[id], m = getMsg(id); if (!n || !m || !m.file) return;
+    var c = n.querySelector(".cx-fc"); if (!c) return;
+    var up = S.up[id], dl = S.dl[id], have = !!S.blobs[id], gone = !!S.fgone[id] || (Date.now() - m.waktu > FILE_TTL), p = up ? up.p : dl ? dl.p : 0;
+    c.classList.toggle("is-up", !!up); c.classList.toggle("is-dl", !!dl); c.classList.toggle("is-have", have && !up); c.classList.toggle("is-gone", gone && !have);
+    var b = c.querySelector(".cx-fbar i"); if (b) b.style.width = Math.round(p * 100) + "%";
+    var st = c.querySelector(".cx-fst"); if (st) st.textContent = fStatus(id, m);
+    var a = c.querySelector(".cx-fact"); if (a) { a.innerHTML = fActIcon(id, m); if (up) { a.removeAttribute("data-fopen"); a.setAttribute("data-fcancel", id); } else { a.removeAttribute("data-fcancel"); a.setAttribute("data-fopen", id); } }
+  }
+  function rememberBlob(id, b) {
+    S.blobs[id] = b; S.blobOrder = S.blobOrder.filter(function (k) { return k !== id; }); S.blobOrder.push(id);
+    while (S.blobOrder.length > 4) { var d = S.blobOrder.shift(); if (!S.up[d]) { delete S.blobs[d]; fUI(d); } else S.blobOrder.push(d); if (S.blobOrder.length > 8) break; }
+  }
+  function b64Bytes(t) { var b = atob(t), n = b.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; }
+  function readChunk(f, i) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader(); fr.onload = function () { var r = String(fr.result || ""); res(r.slice(r.indexOf(",") + 1)); }; fr.onerror = function () { rej(new Error("read")); };
+      fr.readAsDataURL(f.slice(i * CHUNK, (i + 1) * CHUNK));
+    });
+  }
+  function putChunk(id, f, i, r, tries) {
+    return readChunk(f, i).then(function (b) { return r.set(r.ref(window.db, "chatFile/" + id + "/" + i), b); }).catch(function (e) {
+      if (tries < 2 && !/permission|denied/i.test(String(e && (e.code || e.message)))) return new Promise(function (ok) { setTimeout(ok, 700 * (tries + 1)); }).then(function () { return putChunk(id, f, i, r, tries + 1); });
+      throw e;
+    });
+  }
+  function upload(id, f, n, r) {
+    return new Promise(function (res, rej) {
+      var next = 0, done = 0, busy = 0, failed = false, up = S.up[id];
+      function pump() {
+        if (failed) return;
+        if (up.abort) { failed = true; return rej(new Error("abort")); }
+        if (done === n) return res();
+        while (busy < 3 && next < n) {
+          (function (i) { busy++; putChunk(id, f, i, r, 0).then(function () { busy--; done++; up.p = done / n; fUI(id); pump(); }, function (e) { busy--; if (!failed) { failed = true; rej(e); } }); })(next++);
+        }
+      }
+      pump();
+    });
+  }
+  function delFile(id) { var r = raw(); if (r && !S.fdel[id]) { S.fdel[id] = 1; r.set(r.ref(window.db, "chatFile/" + id), null).catch(function () { }); } }
+  function sendFile(it, caption) {
+    var r = raw(); if (!r) { toast("Kirim file butuh koneksi internet"); return; }
+    var rp = takeReply(), f = it.file, id = newId(), n = Math.ceil(f.size / CHUNK);
+    S.files = []; renderFiles();
+    var meta = { n: it.name, s: f.size, m: String(it.mime || "").slice(0, 80), k: it.kind, c: n };
+    if (it.th) meta.t = it.th; if (it.w) { meta.w = it.w; meta.h = it.h; } if (it.d && isFinite(it.d)) meta.d = Math.round(it.d);
+    var msg = { nama: S.me, pesan: caption.slice(0, 500), waktu: Date.now(), file: meta };
+    if (rp) { if (!rp.img) delete rp.img; msg.replyTo = rp; }
+    rememberBlob(id, f); S.up[id] = { p: 0, abort: false };
+    S.pend[id] = Object.assign({ _st: "sending" }, msg);
+    S.atBottom = true; render(); scrollBottom(true);
+    upload(id, f, n, r).then(function () {
+      if (S.up[id] && S.up[id].abort) throw new Error("abort");
+      return window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), msg);
+    }).then(function () { delete S.up[id]; fUI(id); if (!S.rt) fallbackPollOnce(); }).catch(function (e) {
+      var aborted = e && e.message === "abort"; delete S.up[id]; S.fdel[id] = 0; delFile(id);
+      if (aborted) { delete S.pend[id]; delete S.blobs[id]; render(); toast("Pengiriman dibatalkan"); return; }
+      if (S.pend[id]) { S.pend[id]._st = "failed"; S.pend[id]._msg = null; S.pend[id]._fail = "file"; render(); }
+      var denied = e && /permission|denied/i.test(String(e.code || e.message || ""));
+      toast(denied ? "File ditolak server — cek aturan Firebase (chatFile)" : "File gagal terkirim");
+    });
+  }
+  function dlFile(id, then) {
+    var m = getMsg(id), r = raw(); if (!m || !m.file || S.dl[id]) return;
+    if (!r) { toast("Butuh koneksi internet"); return; }
+    var f = m.file, n = clamp(parseInt(f.c, 10) || 1, 1, 120), parts = new Array(n), done = 0, next = 0, busy = 0, over = false;
+    S.dl[id] = { p: 0 }; fUI(id);
+    function end(err, gone) {
+      if (over) return; over = true; delete S.dl[id];
+      if (err) { if (gone) { S.fgone[id] = 1; toast("File sudah kedaluwarsa"); } else toast("Gagal mengunduh · coba lagi"); fUI(id); return; }
+      try { rememberBlob(id, new Blob(parts, { type: fMime(f) })); } catch (e) { toast("Gagal menyusun file"); fUI(id); return; }
+      fUI(id); if (then) then();
+    }
+    function pump() {
+      if (over) return; if (done === n) return end(false);
+      while (busy < 3 && next < n) {
+        (function (i) {
+          busy++;
+          r.get(r.ref(window.db, "chatFile/" + id + "/" + i)).then(function (sn) {
+            if (!sn.exists()) throw { gone: 1 };
+            var v = sn.val(); if (typeof v !== "string") throw new Error("bad");
+            parts[i] = b64Bytes(v); busy--; done++; if (S.dl[id]) S.dl[id].p = done / n; fUI(id); pump();
+          }).catch(function (e) { busy--; end(true, e && e.gone); });
+        })(next++);
+      }
+    }
+    pump();
+  }
+  function saveBlob(id) {
+    var b = S.blobs[id], m = getMsg(id); if (!b || !m || !m.file) return;
+    var u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = fSafe(m.file.n); a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 5000); toast("Disimpan ke folder Unduhan");
+  }
+  function openFile(id) {
+    var m = getMsg(id); if (!m || !m.file || S.up[id] || S.dl[id]) return;
+    var vid = m.file.k === "vid", act = function () { if (vid) openVideo(id); else saveBlob(id); };
+    if (S.blobs[id]) return act();
+    if (S.fgone[id] || Date.now() - m.waktu > FILE_TTL) { toast("File sudah kedaluwarsa (dihapus otomatis setelah 7 hari)"); return; }
+    dlFile(id, act);
+  }
+  function openVideo(id) {
+    var m = getMsg(id), b = S.blobs[id]; if (!m || !b) return;
+    closeLightbox(); var old = $("cxLb"); if (old) old.remove();
+    S.lbUrl = URL.createObjectURL(b);
+    var lb = el("div", "cx-lb"); lb.id = "cxLb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Video");
+    lb.innerHTML = '<div class="cx-lb-top"><div class="cx-lb-who"><b>' + esc(m.nama) + "</b><span>" + esc(dayLabel(m.waktu)) + " · " + timeStr(m.waktu) + "</span></div>" +
+      '<a class="cx-ib" title="Simpan video" download="' + esc(fSafe(m.file.n)) + '" href="' + esc(S.lbUrl) + '">' + ic("download") + "</a>" +
+      '<button type="button" class="cx-ib" id="cxLbX" aria-label="Tutup">' + ic("x") + '</button></div><div class="cx-lb-stage cx-vstage"><video controls autoplay playsinline preload="auto" src="' + esc(S.lbUrl) + '"></video></div>';
+    document.body.appendChild(lb); fit(lb);
+    lb.querySelector("#cxLbX").addEventListener("click", closeLightbox);
+    lb.querySelector(".cx-lb-stage").addEventListener("click", function (e) { if (e.target === this) closeLightbox(); });
+    var v = lb.querySelector("video"); v.addEventListener("error", function () { toast("Video tidak bisa diputar di perangkat ini — simpan lalu buka dengan aplikasi lain"); });
+  }
   function renderFiles() {
     var box = $("cxFiles"); if (!box) return;
     if (!S.files.length) { box.hidden = true; box.innerHTML = ""; $("cxInput").placeholder = "Ketik pesan…"; return; }
     box.hidden = false;
+    if (S.files[0] && S.files[0].kind) {
+      var d = S.files[0], ex = fExt(d.name);
+      box.innerHTML = '<div class="cx-file cx-fdoc ' + (d.state === "ready" ? "ready" : "") + '"><span class="cx-fic ' + (d.kind === "vid" ? "vid" : "ext-" + fClass(ex)) + '">' + (d.th ? '<img alt="" src="' + esc(d.th) + '">' : d.kind === "vid" ? ic("film") : "<b>" + esc((ex || "file").slice(0, 4).toUpperCase()) + "</b>") + '</span><div class="cx-finfo"><span class="cx-fn">' + esc(d.name) + "</span><small>" + fSize(d.size) + (d.kind === "vid" ? " · video" : "") + (d.state === "work" ? " · menyiapkan…" : "") + '</small></div><button type="button" data-rmf="' + d.key + '" aria-label="Hapus lampiran">' + ic("x") + "</button></div>";
+      $("cxInput").placeholder = "Tambah keterangan…";
+      Array.prototype.forEach.call(box.querySelectorAll("[data-rmf]"), function (b) { b.addEventListener("click", function () { removeFile(b.dataset.rmf); }); });
+      return;
+    }
     box.innerHTML = S.files.map(function (f) {
       return '<div class="cx-file ' + (f.state === "ready" ? "ready" : f.state === "bad" ? "bad" : "") + '"><img alt="" src="' + esc(f.url) + '"><span class="cx-spin"></span><button type="button" data-rmf="' + f.key + '" aria-label="Hapus foto">' + ic("x") + "</button></div>";
     }).join("") + '<div class="cx-file-hint">' + S.files.length + " foto · tulis keterangan lalu kirim</div>";
@@ -739,7 +982,7 @@
     st.addEventListener("click", function (e) { if (e.target.tagName === "IMG") st.classList.toggle("zoom"); else closeLightbox(); });
     if (!v) loadImg(id);
   }
-  function closeLightbox() { var l = $("cxLb"); if (l) l.remove(); S.lbId = null; }
+  function closeLightbox() { var l = $("cxLb"); if (l) l.remove(); S.lbId = null; if (S.lbUrl) { try { URL.revokeObjectURL(S.lbUrl); } catch (e) { } S.lbUrl = ""; } }
 
   /* ==========================================================================
      KIRIM / EDIT / HAPUS / REAKSI
@@ -753,6 +996,7 @@
   }
   function onInput() {
     autoGrow(); updateSend();
+    clearTimeout(S.lpT); S.lpT = setTimeout(lpDraftSync, 450);
     lsSet("cxDraft", S.editId ? null : $("cxInput").value || null);
     if (!S.me || !window.firebaseSet || !window.db || S.editId) return;
     var now = Date.now();
@@ -769,7 +1013,7 @@
   }
   function setReply(id) {
     var m = getMsg(id); if (!m) return;
-    S.editId = null; S.replyTo = { id: id, nama: m.nama, pesan: String(m.pesan || "").slice(0, 120), img: !!m.img };
+    S.editId = null; S.replyTo = { id: id, nama: m.nama, pesan: String(m.pesan || (m.file ? fTxt(m) : "")).slice(0, 120), img: !!m.img };
     showComposeBar("reply", "Membalas " + m.nama, preview(m));
     $("cxInput").focus();
   }
@@ -791,11 +1035,11 @@
     var ta = $("cxInput"), text = ta.value.trim();
     if (S.editId) return saveEdit(text);
     var ready = S.files.filter(function (f) { return f.state === "ready"; });
-    if (S.files.some(function (f) { return f.state === "work"; })) { toast("Tunggu, foto sedang disiapkan…"); return; }
+    if (S.files.some(function (f) { return f.state === "work"; })) { toast("Tunggu, lampiran sedang disiapkan…"); return; }
     if (!text && !ready.length) return;
     ensureName(function () {
-      if (ready.length) sendPhotos(ready, text); else sendText(text);
-      ta.value = ""; lsSet("cxDraft", null); autoGrow(); updateSend(); stopTyping();
+      if (ready.length && ready[0].kind) sendFile(ready[0], text); else if (ready.length) sendPhotos(ready, text); else sendText(text);
+      ta.value = ""; lsSet("cxDraft", null); autoGrow(); updateSend(); stopTyping(); lpReset();
       var b = $("cxSend"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); vib(8);
     });
   }
@@ -804,14 +1048,16 @@
     return r ? { id: r.id, nama: r.nama, pesan: r.pesan, img: r.img || null } : null;
   }
   function sendText(text) {
-    var id = newId(), msg = { nama: S.me, pesan: text.slice(0, 1000), waktu: Date.now() }, rp = takeReply();
+    var id = newId(), msg = { nama: S.me, pesan: text.slice(0, 1000), waktu: Date.now() }, rp = takeReply(), lt = lpTake(text);
     if (rp) { if (!rp.img) delete rp.img; msg.replyTo = rp; }
+    if (lt.v) msg.lp = lt.v;
     S.pend[id] = Object.assign({ _st: "sending" }, msg);
     S.atBottom = true; render(); scrollBottom(true);
-    writeMsg(id, msg);
+    writeMsg(id, msg, lt.url && !lt.v ? function () { lpLater(id, lt.url); } : null);
   }
-  function writeMsg(id, msg) {
+  function writeMsg(id, msg, after) {
     window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), msg).then(function () {
+      if (after) after();
       if (!S.rt) { S.lastPoll = 0; fallbackPollOnce(); }
     }).catch(function () {
       if (S.pend[id]) { S.pend[id]._st = "failed"; S.pend[id]._msg = msg; render(); }
@@ -844,7 +1090,7 @@
   }
   function retry(id) {
     var m = S.pend[id]; if (!m) return;
-    if (m._fail === "img") { delete S.pend[id]; render(); toast("Pilih ulang fotonya"); return; }
+    if (m._fail === "img" || m._fail === "file") { delete S.pend[id]; delete S.blobs[id]; render(); toast(m._fail === "file" ? "Pilih ulang filenya" : "Pilih ulang fotonya"); return; }
     if (m._msg) { m._st = "sending"; render(); writeMsg(id, m._msg); }
   }
   function saveEdit(text) {
@@ -853,7 +1099,7 @@
     S.editId = null; $("cxReply").hidden = true;
     $("cxInput").value = ""; autoGrow(); updateSend();
     if (text === (m.pesan || "")) return;
-    var now = Date.now(); m.pesan = text.slice(0, 1000); m.edited = now; render();
+    var now = Date.now(); m.pesan = text.slice(0, 1000); m.edited = now; lpEditFix(id, m); render();
     window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/pesan"), m.pesan).then(function () {
       return window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/edited"), now);
     }).catch(function () { toast("Gagal menyimpan perubahan"); fallbackPollOnce(); });
@@ -863,6 +1109,7 @@
     delete S.msgs[id]; delete S.pend[id]; S.ids = S.ids.filter(function (k) { return k !== id; }); render();
     window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), null).catch(function () { toast("Gagal menghapus"); fallbackPollOnce(); });
     var r = raw(); if (m.img && r) r.set(r.ref(window.db, "chatImg/" + id), null).catch(function () { });
+    if (m.file) { if (S.up[id]) S.up[id].abort = true; delete S.blobs[id]; delFile(id); }
     if (S.pin && S.pin.id === id) setPin(null);
     toast("Pesan dihapus");
   }
@@ -885,6 +1132,8 @@
     if ((b = t.closest(".cx-rx"))) { react(id, b.dataset.rx); return; }
     if ((b = t.closest(".cx-quote")) && b.dataset.jump) { jumpTo(b.dataset.jump); return; }
     if ((b = t.closest(".cx-retry"))) { retry(id); return; }
+    if ((b = t.closest("[data-fcancel]"))) { if (S.up[id]) { S.up[id].abort = true; toast("Membatalkan…"); } return; }
+    if ((b = t.closest("[data-fopen]"))) { openFile(id); return; }
     if ((b = t.closest(".cx-img"))) { if (!b.classList.contains("gone")) openLightbox(id); return; }
     if ((b = t.closest(".cx-more"))) { var r = b.getBoundingClientRect(); openActions(id, r.left, r.top); return; }
   }
@@ -924,7 +1173,7 @@
     var li = function (a, i, t, c) { return '<button type="button" data-act="' + a + '"' + (c ? ' class="' + c + '"' : "") + ">" + ic(i) + "<span>" + t + "</span></button>"; };
     pop.innerHTML = (ok ? '<div class="cx-pop-rx">' + RX.map(function (e) { return '<button type="button" data-act="rx" data-e="' + esc(e) + '" class="' + (myRx[e] ? "mine" : "") + '" aria-label="Reaksi ' + esc(e) + '">' + esc(e) + "</button>"; }).join("") + "</div>" : "") +
       '<div class="cx-pop-list">' + (ok ? li("reply", "reply", "Balas") : "") +
-      (m.pesan ? li("copy", "copy", "Salin teks") : "") + (m.img && S.imgs[id] ? li("save", "download", "Simpan foto") : "") +
+      (m.pesan ? li("copy", "copy", "Salin teks") : "") + (m.img && S.imgs[id] ? li("save", "download", "Simpan foto") : "") + (m.file && ok && !S.up[id] ? li("fsave", "download", m.file.k === "vid" ? "Simpan video" : "Unduh file") : "") +
       (ok ? li("pin", "pin", pinned ? "Lepas sematan" : "Sematkan") : "") +
       (mine && ok ? li("edit", "edit", "Edit pesan") : "") + (canDel ? li("del", "trash", "Hapus pesan", "danger") : "") + "</div>";
     panel.appendChild(sc); panel.appendChild(pop);
@@ -941,6 +1190,7 @@
       else if (a === "reply") ensureName(function () { setReply(id); });
       else if (a === "copy") copyText(m.pesan);
       else if (a === "save") { var v = S.imgs[id], l = document.createElement("a"); l.href = v; l.download = "chat-" + m.waktu + ".jpg"; document.body.appendChild(l); l.click(); l.remove(); }
+      else if (a === "fsave") { if (S.blobs[id]) saveBlob(id); else dlFile(id, function () { saveBlob(id); }); }
       else if (a === "pin") { if (pinned) setPin(null); else ensureName(function () { setPin(m, id); toast("Pesan disematkan"); }); }
       else if (a === "edit") startEdit(id);
       else if (a === "del") confirmBox("Hapus pesan ini?", "Pesan akan hilang untuk semua anggota grup.", "Hapus", function () { delMsg(id); });
@@ -986,8 +1236,12 @@
     var had = $("chatPanel").querySelector(kind === "emoji" ? ".cx-emoji" : ".cx-attach"); closePickers(); closeMenu(); if (had) return;
     var host = $("cxComposer"), p;
     if (kind === "attach") {
-      p = el("div", "cx-attach", '<button type="button" data-a="cam"><span class="cx-ico c">' + ic("camera") + '</span>Ambil foto</button><button type="button" data-a="gal"><span class="cx-ico g">' + ic("image") + "</span>Pilih dari galeri</button>");
-      p.addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; closePickers(); $(b.dataset.a === "cam" ? "cxFileCamera" : "cxFileGallery").click(); });
+      p = el("div", "cx-attach",
+        (COARSE ? '<button type="button" data-a="cam"><span class="cx-ico c">' + ic("camera") + "</span>Ambil foto</button>" : "") +
+        '<button type="button" data-a="gal"><span class="cx-ico g">' + ic("image") + "</span>Foto</button>" +
+        '<button type="button" data-a="vid"><span class="cx-ico v">' + ic("film") + "</span>Video</button>" +
+        '<button type="button" data-a="doc"><span class="cx-ico d">' + ic("file") + "</span>Dokumen</button>");
+      p.addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; closePickers(); $({ cam: "cxFileCamera", gal: "cxFileGallery", vid: "cxFileVideo", doc: "cxFileDoc" }[b.dataset.a]).click(); });
     } else {
       var cats = Object.keys(EMO); p = el("div", "cx-emoji" + (NOEMO ? " txt" : ""));
       p.innerHTML = (cats.length > 1 ? '<div class="cx-emoji-tabs">' + cats.map(function (c, i) { return '<button type="button" data-c="' + i + '" class="' + (i ? "" : "on") + '">' + esc(c) + "</button>"; }).join("") + "</div>" : "") + '<div class="cx-emoji-grid"></div>';
@@ -1038,6 +1292,144 @@
   /* ==========================================================================
      INISIALISASI & OVERRIDE FUNGSI LAMA
      ========================================================================== */
+  /* ==========================================================================
+     PRATINJAU TAUTAN — YouTube, TikTok & situs lain (gambar + judul + deskripsi)
+     Situs ini statis (tanpa server), jadi data diambil SEKALI di HP/PC pengirim:
+       YouTube : oEmbed YouTube (judul/channel) + gambar i.ytimg.com (tanpa fetch)
+       TikTok  : oEmbed TikTok (judul/akun/gambar)
+       Lainnya : Microlink (cadangan: JSONLink)  — YouTube/TikTok jatuh ke Microlink bila oEmbed gagal
+     Hasil kecil disimpan di pesan (msg.lp = {u,k,t,d,s,i}); penerima tidak mengambil ulang.
+     Semua teks di-escape; hanya tautan http(s) dan gambar https yang dirender.
+     ========================================================================== */
+  var LP_MS = 7000;
+  S.lp = {}; S.lpd = { url: "", v: null, dis: "" };
+
+  function lpUrlOf(text) {
+    var m = String(text || "").match(/https?:\/\/[^\s<>"']+/); if (!m) return "";
+    var u = m[0].replace(/[.,;:!?)\]]+$/, ""); return u.length <= 400 ? u : "";
+  }
+  function lpHost(u) { var m = String(u).match(/^https?:\/\/([^\/?#:]+)/i); return m ? m[1].toLowerCase().replace(/^www\./, "") : ""; }
+  function lpKind(u) {
+    var h = lpHost(u);
+    if (/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(h)) return "yt";
+    if (/(^|\.)tiktok\.com$/.test(h)) return "tt";
+    return "web";
+  }
+  function lpYtId(u) { var m = String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ""; }
+  function lpCut(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function lpHttps(s) { s = String(s || ""); if (/^\/\//.test(s)) s = "https:" + s; return /^https:\/\//i.test(s) && s.length <= 500 ? s : ""; }
+  function lpJson(u) {
+    return new Promise(function (res, rej) {
+      var done = false, ac = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (!done) { done = true; try { if (ac) ac.abort(); } catch (e) { } rej(new Error("timeout")); } }, LP_MS);
+      var o = { credentials: "omit", referrerPolicy: "no-referrer" }; if (ac) o.signal = ac.signal;
+      fetch(u, o).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+        .then(function (j) { if (!done) { done = true; clearTimeout(t); res(j); } })
+        .catch(function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  }
+  function lpMicro(url) {
+    return lpJson("https://api.microlink.io/?url=" + encodeURIComponent(url)).then(function (j) {
+      var d = j && j.data; if (!d || j.status !== "success") throw new Error("ml");
+      return { t: d.title, d: d.description, s: d.publisher, i: (d.image && d.image.url) || (d.logo && d.logo.url) || "" };
+    });
+  }
+  function lpJsonlink(url) {
+    return lpJson("https://jsonlink.io/api/extract?url=" + encodeURIComponent(url)).then(function (j) {
+      if (!j || !(j.title || (j.images && j.images.length))) throw new Error("jl");
+      return { t: j.title, d: j.description, s: j.sitename || j.domain, i: j.images && j.images[0] };
+    });
+  }
+  function lpYT(url) {
+    var id = lpYtId(url), thumb = id ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "";
+    return lpJson("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url)).then(function (j) {
+      return { t: j.title, d: j.author_name, s: "YouTube", i: thumb || j.thumbnail_url };
+    }).catch(function () {
+      return lpMicro(url).then(function (m) { m.s = "YouTube"; if (thumb) m.i = thumb; return m; })
+        .catch(function () { return { t: thumb ? "Video YouTube" : "", s: "YouTube", i: thumb }; });
+    });
+  }
+  function lpTT(url) {
+    return lpJson("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url)).then(function (j) {
+      return { t: j.title, d: j.author_name, s: "TikTok", i: j.thumbnail_url };
+    }).catch(function () { return lpMicro(url).then(function (m) { m.s = "TikTok"; return m; }); });
+  }
+  function lpClean(o, url, k) {
+    if (!o) return null;
+    var v = { u: url, k: k, t: lpCut(o.t, 110), d: lpCut(o.d, 150), s: lpCut(o.s, 30), i: lpHttps(o.i) };
+    if (!v.t && !v.i) return null;
+    ["t", "d", "s", "i"].forEach(function (x) { if (!v[x]) delete v[x]; });
+    return v;
+  }
+  function lpGet(url) {
+    if (S.lp[url]) return S.lp[url];
+    var k = lpKind(url), p;
+    if (!/^https?:\/\//i.test(url) || /^(localhost|[\d.]+|\[.*\])$/.test(lpHost(url)) || typeof fetch !== "function" || typeof Promise === "undefined") p = Promise.resolve(null);
+    else p = (k === "yt" ? lpYT(url) : k === "tt" ? lpTT(url) : lpMicro(url).catch(function () { return lpJsonlink(url); }))
+      .then(function (o) { return lpClean(o, url, k); }).catch(function () { return null; });
+    S.lp[url] = p;
+    p.then(function (v) { if (!v) setTimeout(function () { if (S.lp[url] === p) delete S.lp[url]; }, 30000); });
+    return p;
+  }
+
+  function lpCardHTML(v, draft) {
+    var u = String(v.u || ""); if (!/^https?:\/\//i.test(u)) return "";
+    var k = v.k === "yt" || v.k === "tt" ? v.k : "web";
+    var img = v.i && /^https:\/\//i.test(String(v.i)) ? '<span class="cx-lp-img"><img src="' + esc(v.i) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>' : "";
+    var body = '<span class="cx-lp-b">' + (v.s ? '<span class="cx-lp-s">' + esc(v.s) + "</span>" : "") + (v.t ? '<span class="cx-lp-t">' + esc(v.t) + "</span>" : "") +
+      (v.d ? '<span class="cx-lp-d">' + esc(v.d) + "</span>" : "") + '<span class="cx-lp-h">' + esc(lpHost(u)) + "</span></span>";
+    var cls = "cx-lp cx-lp-" + k + (img ? "" : " cx-lp-noimg") + (draft ? " cx-lp-c" : "");
+    return draft ? '<div class="' + cls + '">' + img + body + "</div>"
+      : '<a class="' + cls + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + img + body + "</a>";
+  }
+  function lpImgErr(e) {
+    var t = e.target; if (!t || t.tagName !== "IMG" || !t.parentNode || t.parentNode.className !== "cx-lp-img") return;
+    var card = t.parentNode.parentNode; card.className += " cx-lp-noimg"; card.removeChild(t.parentNode);
+  }
+
+  /* kartu pratinjau di atas kolom ketik (seperti WhatsApp) */
+  function lpInit() {
+    var comp = document.querySelector("#chatPanel .cx-composer"); if (!comp) return;
+    var box = el("div", "cx-lpd"); box.hidden = true; comp.parentNode.insertBefore(box, comp); S.lpBox = box;
+    box.addEventListener("click", function (e) { var x = e.target; while (x && x !== box) { if (x.className === "cx-lpd-x") { S.lpd.dis = S.lpd.url; lpHide(); return; } x = x.parentNode; } });
+    document.addEventListener("error", lpImgErr, true);
+  }
+  var LP_X = '<button type="button" class="cx-lpd-x" aria-label="Tutup pratinjau">' + ic("x") + "</button>";
+  function lpHide() { if (S.lpBox) S.lpBox.hidden = true; }
+  function lpShow(html) { var b = S.lpBox; if (!b) return; b.innerHTML = html + LP_X; b.hidden = false; if (S.open && S.atBottom) scrollBottom(false); }
+  function lpReset() { clearTimeout(S.lpT); S.lpd = { url: "", v: null, dis: "" }; lpHide(); }
+  function lpDraftSync() {
+    var ta = $("cxInput"); if (!ta || !S.lpBox) return;
+    var url = S.editId || S.files.length ? "" : lpUrlOf(ta.value);
+    if (!url) { S.lpd.url = ""; S.lpd.v = null; lpHide(); return; }
+    if (url === S.lpd.dis) { lpHide(); return; }
+    if (url === S.lpd.url) return;
+    S.lpd.url = url; S.lpd.v = null;
+    lpShow('<div class="cx-lp cx-lp-c cx-lp-load"><span class="cx-lp-img"></span><span class="cx-lp-b"><span class="cx-lp-s"></span><span class="cx-lp-t"></span><span class="cx-lp-h"></span></span></div>');
+    lpGet(url).then(function (v) {
+      if (S.lpd.url !== url) return;
+      if (v) { S.lpd.v = v; lpShow(lpCardHTML(v, true)); } else lpHide();
+    });
+  }
+  function lpTake(text) {
+    var url = lpUrlOf(text);
+    if (!url || url === S.lpd.dis) return { url: "", v: null };
+    return { url: url, v: S.lpd.url === url ? S.lpd.v : null };
+  }
+  /* pratinjau belum siap saat kirim -> tempelkan ke pesan begitu selesai (setelah pesan tersimpan) */
+  function lpLater(id, url) {
+    lpGet(url).then(function (v) {
+      if (!v || !window.firebaseSet || !window.db) return;
+      window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/lp"), v).then(function () { if (!S.rt) { S.lastPoll = 0; fallbackPollOnce(); } }).catch(function () { });
+    });
+  }
+  function lpEditFix(id, m) {
+    if (m.lp && lpUrlOf(m.pesan) !== m.lp.u) {
+      delete m.lp;
+      try { window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id + "/lp"), null).catch(function () { }); } catch (e) { }
+    }
+  }
+
   function initChat() {
     if (S.started) return;
     S.started = true;
@@ -1065,6 +1457,7 @@
 
   function boot() {
     if (!wireUI()) return;
+    lpInit();
     // bila data Firebase sudah siap tetapi app.js belum memanggil initChat (jaga-jaga)
     var tries = 0, t = setInterval(function () {
       if (S.started || ++tries > 60) { clearInterval(t); return; }

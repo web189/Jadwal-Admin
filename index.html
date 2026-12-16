@@ -381,12 +381,14 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 
   <footer class="cx-composer" id="cxComposer">
     <button type="button" class="cx-tool" id="cxEmojiBtn" aria-label="Emoji" title="Emoji"></button>
-    <button type="button" class="cx-tool" id="cxAttachBtn" aria-label="Kirim foto" title="Kirim foto"></button>
+    <button type="button" class="cx-tool" id="cxAttachBtn" aria-label="Lampirkan foto, video, dokumen" title="Lampirkan"></button>
     <button type="button" class="cx-tool" id="cxQuickBtn" aria-label="Balasan cepat" title="Balasan cepat"></button>
     <div class="cx-field"><textarea class="cx-input" id="cxInput" rows="1" maxlength="1000" placeholder="Ketik pesan…" enterkeyhint="send" autocomplete="off" aria-label="Tulis pesan"></textarea></div>
     <button type="button" class="cx-send" id="cxSend" aria-label="Kirim pesan" disabled></button>
     <input type="file" id="cxFileGallery" accept="image/*" multiple hidden>
     <input type="file" id="cxFileCamera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="cxFileVideo" accept="video/*" hidden>
+    <input type="file" id="cxFileDoc" hidden>
   </footer>
 
   <div class="cx-drop"><svg class="cx-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>Lepas foto untuk dikirim</div>
@@ -510,7 +512,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
   </button>
   <button class="mobile-nav-item" onclick="toggleChat()">
     <i class="fas fa-comments"></i><span>Chat</span>
-    <span id="mobileNavBadge" class="mobile-badge" style="display:none"></span>
+    <span id="mobileNavBadge" class="mobile-badge" style="display:none" aria-hidden="true"></span>
   </button>
 </nav>
 

@@ -87,3 +87,31 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Teks "Website Developer by @benyoriki" diganti "Sistem & Website benyoriki.com" (benyoriki.com bisa diklik, buka tab baru) di: footer sidebar (dulu CSS ::after, kini elemen `.hf-by` di index.html; ui-core.css), footer halaman (`.cyber-signature`), dan loading screen (teks "Sistem & Website").
 - Chat (chat2027.css + 1 baris di chat2027.js: class `cx-hasimg` pada bubble berfoto): header HP lebih ringkas & tombol tanpa bingkai, scrollbar HP disembunyikan, bingkai foto tipis dengan teks/jam rapi di bawah foto, tautan berbentuk chip beribu ikon rantai, bayangan lembut tepi atas/bawah daftar pesan.
 - sw.js VERSION v37cx05.
+
+## v37cx06 — Pratinjau tautan di chat (gambar + judul + deskripsi, gaya WhatsApp)
+- chat2027.js: modul `PRATINJAU TAUTAN` (lpGet/lpCardHTML/lpDraftSync...) + 8 kait kecil (rowHTML, sigOf, cache, writeMsg, sendText, onInput, saveEdit, boot). chat2027.css bagian 14. sw.js VERSION v37cx06.
+- Cara kerja: saat pengirim mengetik tautan, kartu pratinjau muncul di atas kolom ketik (tombol X untuk membuang). Saat kirim, data kecil disimpan di pesan: `chatGlobal/<id>/lp = {u,k,t,d,s,i}`. Penerima tidak mengambil ulang. Bila pratinjau belum siap saat kirim, ditempelkan otomatis setelah pesan tersimpan.
+- Sumber data (di browser pengirim, timeout 7 dtk): YouTube = oEmbed YouTube + gambar i.ytimg.com; TikTok = oEmbed TikTok; lainnya = Microlink (cadangan JSONLink). YouTube/TikTok jatuh ke Microlink bila oEmbed gagal. Gagal semua = tetap tautan biasa.
+- Batas: Microlink gratis ±50 permintaan/hari/IP pengirim; gambar TikTok bisa kedaluwarsa (kartu tetap tampil tanpa gambar); tautan privat/login tidak punya pratinjau. URL dikirim ke layanan tersebut untuk membaca info.
+- Firebase: tidak perlu node baru. Jika aturan `chatGlobal/$id` membatasi anak yang boleh ditulis, izinkan `lp` (objek berisi string).
+- Rollback: kembalikan chat2027.js/css v37cx05.
+
+## v37cx07 — notifikasi pesan belum dibaca (gaya WhatsApp)
+- Lencana angka merah di menu bawah HP "Chat" (`#mobileNavBadge`, 1–99+, animasi muncul sekali, ikon Chat berwarna aksen). Tombol chat mengambang di PC tetap punya lencana.
+- Judul tab "(5) Jadwal Admin…" dan angka di ikon aplikasi terpasang (PWA, bila didukung browser).
+- Di dalam chat: pemisah "5 PESAN BELUM DIBACA" di batas pesan terakhir yang sudah dibaca; angka direset saat chat dibuka dan dilihat.
+- Menghitung juga saat panel terbuka tetapi tab/aplikasi sedang di latar belakang. Pesan sendiri tidak dihitung. Hitungan bertahan setelah muat ulang (memakai penanda terakhir dibaca di perangkat).
+- Berkas: chat2027.js (setBadge, onMsgs, render), chat2027.css bagian 15, index.html (aria), sw.js v37cx07.
+
+## v37cx08 — Kirim dokumen & video di chat grup
+- Tombol lampir (klip/gambar) kini membuka menu: Ambil foto (HP), Foto, Video, Dokumen. Juga bisa seret-lepas file ke panel chat.
+- Batas: dokumen maks 8 MB, video maks 16 MB, satu file sekali kirim (foto tetap sampai 5). File dihapus otomatis setelah 7 hari.
+- Cara kerja (tetap ringan, tanpa library, tanpa Firebase Storage): file dipecah 180 KB, disimpan sebagai teks base64 di `chatFile/<id>/<n>`. Pesan hanya membawa info kecil `file:{n,s,m,k,c,t,w,h,d}` (nama, ukuran, tipe, jumlah potongan, poster video). File baru diunduh saat kartu diketuk, jadi daftar chat tetap cepat.
+- Pengirim: progres unggah di kartu, tombol batal. Penerima: ketuk -> progres unduh -> video diputar di layar penuh / dokumen disimpan ke Unduhan.
+- Keamanan: file .exe .bat .cmd .msi .scr .vbs .js .jar .apk .ps1 dsb. ditolak; dokumen diunduh sebagai `application/octet-stream` (tidak pernah dibuka sebagai halaman web).
+- WAJIB tambah aturan Firebase (Realtime Database -> Rules):
+
+      "chatFile": { ".read": true, ".write": true, "$id": { "$n": { ".validate": "newData.isString() && newData.val().length < 300000" } } }
+
+  Aturan `chatGlobal` harus mengizinkan anak `file` (objek). Jika root sudah `.read/.write: true`, tidak perlu diubah.
+- Video: HP biasanya merekam 1080p (~10 MB per 10 dtk). Klip lebih besar dari 16 MB ditolak; kirim klip pendek atau link Drive.
