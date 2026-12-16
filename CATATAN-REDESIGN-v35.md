@@ -132,3 +132,19 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Perbaikan durasi webm dari MediaRecorder (durasi Infinity) agar geser posisi berfungsi.
 - Latar chat: pola ikon gudang tipis (kotak, truk, jam, papan tugas, chat, kalender, chip) satu ubin SVG 168px dalam mask, diwarnai aksen tema (opasitas ~8-10%). Statis, tanpa animasi, tidak ikut bergulir. Tetap tampil di mode lite (hanya kisi garis yang dimatikan di lite).
 - Aturan Firebase tidak berubah.
+
+## v37cx12 — Dialog tanya modern untuk pesan suara
+- Kirim pesan suara: dialog "Kirim pesan suara?" (ikon mikrofon, durasi, tombol Dengar dulu / Kirim). Menekan kirim saat masih merekam menghentikan rekaman lebih dulu, lalu bertanya, jadi Dengar dulu tidak membuang rekaman.
+- Hapus rekaman: dialog "Hapus rekaman?" (ikon tempat sampah merah). Rekaman di bawah 2 detik dibuang tanpa tanya.
+- Hapus pesan terkirim memakai dialog yang sama, dengan teks sesuai jenis (pesan suara / file / pesan).
+- Semua dialog konfirmasi chat kini bergaya sama (ikon lencana, tombol sama lebar). Tanpa library, tanpa animasi berat.
+
+## v37cx13 — Pola latar lebih terang + warna bubble per pengirim
+- Pola ikon latar dinaikkan: opasitas ~8,5% -> 14% (gelap), 10% -> 16% (terang).
+- Bubble pesan orang lain kini berwarna sesuai pengirim (sama dengan warna avatar & nama): teal, hijau, kuning, oranye, mawar, magenta, cyan. Rona dipilih menjauhi biru-ungu agar tidak mirip bubble Anda sendiri. Berlaku di mode gelap dan terang.
+- Fungsi `hue()` memakai hash yang lebih menyebar, jadi warna avatar/nama sebagian anggota ikut berubah (konsisten dengan bubble).
+
+## v37cx14 — Analisis & penyempurnaan tampilan (gelap/terang, HP/PC)
+- Kartu link, kartu file, tombol unduh/putar, gelombang suara, dan poster video di dalam bubble orang lain kini ikut rona bubble (sebelumnya biru/ungu seragam sehingga bentrok dengan bubble hijau/merah muda). Dilakukan lewat override variabel `--cx-accent*` pada bubble, tanpa aturan tambahan per komponen.
+- Poster video tanpa gambar memakai gradasi berwarna, bukan hitam rata.
+- Pembuatan poster video mencoba 5 titik (20%..80%) dan memilih frame paling terang, supaya tidak hitam bila detik pertama gelap.

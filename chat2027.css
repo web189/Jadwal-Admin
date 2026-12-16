@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CHAT 2027 — "Chat Grup Real Time Sistem benyoriki.com"   (v37cx11 · NEXUS HUD)
+   CHAT 2027 — "Chat Grup Real Time Sistem benyoriki.com"   (v37cx14 · NEXUS HUD)
    --------------------------------------------------------------------------
    Redesain: antarmuka HUD futuristik yang SENADA dengan tema website:
      • Minggu 2026  -> palet Azure Night (navy-biru-violet, sama dengan ui-core.css)
@@ -12,7 +12,7 @@
    Ringan (Chrome 109 / Windows 7): semua gradien & bayangan statis, tanpa gambar/data-URI, tanpa
    blur kecuali di luar mode ringan (html.lite mematikan animasi dan kisi), tanpa :has / nesting.
    Animasi berulang: hanya cincin titik online (transform+opacity).
-   Pratinjau tautan (kartu .cx-lp / .cx-lpd) ditambahkan di v37cx11.
+   Pratinjau tautan (kartu .cx-lp / .cx-lpd) ditambahkan di v37cx14.
    Dimuat TERAKHIR. Class/ID/markup tidak berubah — logika di chat2027.js.
    ========================================================================== */
 
@@ -711,7 +711,7 @@ body.cc .cx-row.me .cx-fact { background: rgba(255, 255, 255, .92); color: #3a45
 body.cc .cx-row.me .cx-fbar i { background: #fff; }
 body.cc .cx-row.me .cx-spin2 { border-color: rgba(58, 69, 200, .25); border-top-color: #3a45c8; }
 
-/* ---------- 17. PESAN SUARA (v37cx11) ---------- */
+/* ---------- 17. PESAN SUARA (v37cx10) ---------- */
 body.cc .cx-rec { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 8px; border-radius: inherit; background: var(--cx-surface-solid); animation: cx-fade .15s ease; }
 body.cc .cx-rec-x, body.cc .cx-rec-ok { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 body.cc .cx-rec-x { background: none; color: var(--cx-danger); } body.cc .cx-rec-x .cx-i { width: 22px; height: 22px; }
@@ -751,3 +751,34 @@ body.cc .cx-rec.is-review { gap: 8px; }
 body.cc .cx-rec-p { flex: none; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--cx-accent-soft); color: var(--cx-accent); cursor: pointer; }
 body.cc .cx-rec-p .cx-i { width: 20px; height: 20px; }
 body.cc .cx-rec-d { font: 600 11.5px/1.2 var(--cx-font); color: var(--cx-text-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- 19. DIALOG TANYA MODERN (v37cx12) ---------- */
+body.cc .cx-dlg2 { text-align: center; padding: 26px 20px 18px; }
+body.cc .cx-dlg2 b { font-size: 18px; margin-bottom: 8px; }
+body.cc .cx-dlg2 p { margin-bottom: 20px; }
+body.cc .cx-dlg-ic { width: 58px; height: 58px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 20px; background: var(--cx-grad); color: #fff; box-shadow: 0 12px 26px -10px var(--cx-glow); }
+body.cc .cx-dlg-ic .cx-i { width: 26px; height: 26px; }
+body.cc .cx-dlg2.dng .cx-dlg-ic { background: linear-gradient(135deg, #ff7a8a, #e03159); box-shadow: 0 12px 26px -10px rgba(255, 80, 110, .65); }
+body.cc .cx-dlg2 .cx-btns { justify-content: stretch; }
+body.cc .cx-dlg2 .cx-btn { flex: 1; min-width: 0; }
+
+/* ---------- 20. v37cx14: pola latar lebih terang + warna bubble per pengirim ---------- */
+body.cc .cx-aurora::after { opacity: .14; }
+body.cc.formal-theme .cx-aurora::after { opacity: .16; }
+/* tiap anggota punya rona sendiri (sama dengan warna avatar & nama) */
+body.cc .cx-row.other .cx-bub[style*="--h"] { background: linear-gradient(160deg, hsl(var(--h) 40% 19%), hsl(var(--h) 44% 25%)); border-color: hsl(var(--h) 55% 44% / .6); }
+body.cc.formal-theme .cx-row.other .cx-bub[style*="--h"] { background: linear-gradient(160deg, hsl(var(--h) 85% 97%), hsl(var(--h) 75% 93%)); border-color: hsl(var(--h) 55% 78%); }
+
+/* ---------- 21. v37cx14: kartu/tombol di dalam bubble ikut rona pengirim ---------- */
+body.cc .cx-row.other .cx-bub[style*="--h"] {
+  --cx-accent: hsl(var(--h) 75% 70%); --cx-accent-2: hsl(var(--h) 80% 76%); --cx-accent-soft: hsl(var(--h) 60% 55% / .2); --cx-accent-line: hsl(var(--h) 60% 62% / .45);
+  --cx-link: hsl(var(--h) 90% 78%); --cx-grad: linear-gradient(135deg, hsl(var(--h) 62% 52%), hsl(var(--h) 66% 40%)); --cx-line: hsl(var(--h) 50% 60% / .28); }
+body.cc.formal-theme .cx-row.other .cx-bub[style*="--h"] {
+  --cx-accent: hsl(var(--h) 72% 36%); --cx-accent-2: hsl(var(--h) 72% 30%); --cx-accent-soft: hsl(var(--h) 70% 50% / .13); --cx-accent-line: hsl(var(--h) 60% 45% / .4);
+  --cx-link: hsl(var(--h) 85% 28%); --cx-grad: linear-gradient(135deg, hsl(var(--h) 66% 50%), hsl(var(--h) 70% 40%)); --cx-line: hsl(var(--h) 50% 45% / .25); }
+body.cc .cx-row.other .cx-bub[style*="--h"] .cx-fc, body.cc .cx-row.other .cx-bub[style*="--h"] .cx-lp { background: hsl(var(--h) 50% 50% / .15); border-color: hsl(var(--h) 55% 60% / .3); }
+body.cc .cx-row.other .cx-bub[style*="--h"] .cx-fc.k-aud { background: none; }
+body.cc .cx-row.other .cx-bub[style*="--h"] .cx-lp { border-left-color: var(--cx-accent); }
+/* poster video tanpa gambar: latar gradasi, bukan hitam rata */
+body.cc .cx-fposter { background: radial-gradient(120% 90% at 30% 20%, #26346b 0, #0d1530 70%); }
+body.cc .cx-row.other .cx-bub[style*="--h"] .cx-fposter { background: radial-gradient(120% 90% at 30% 20%, hsl(var(--h) 45% 26%) 0, hsl(var(--h) 50% 10%) 70%); }

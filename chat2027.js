@@ -128,7 +128,8 @@
   }
   function isAdminNow() { try { return !!isAdmin; } catch (e) { return false; } }
   function nk(n) { return String(n || "anon").replace(/[.#$\/\[\]\s]+/g, "_").slice(0, 30) || "anon"; }
-  function hue(n) { var h = 7; n = String(n || ""); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return h; }
+  var HUES = [168, 135, 60, 28, 345, 300, 190];   /* rona berjauhan, menghindari biru-ungu (warna bubble sendiri) */
+  function hue(n) { var h = 2166136261; n = String(n || "").toLowerCase(); for (var i = 0; i < n.length; i++) { h ^= n.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h = (h ^ (h >>> 15)) >>> 0; return HUES[h % HUES.length]; }
   function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[1][0] : "")).toUpperCase(); }
   function timeStr(t) { try { return new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
   function dayKey(t) { var d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
@@ -486,7 +487,7 @@
     var st = !S.msgs[id] ? (m._st || "sending") : "ok";
     var html = "";
     if (!mine) html += '<div class="cx-av" style="--h:' + h + '" aria-hidden="true">' + esc(initials(m.nama)) + "</div>";
-    html += '<div class="cx-bub' + (m.img ? " cx-hasimg" : "") + (m.file ? " cx-hasfile" : "") + (m.lp ? " cx-haslp" : "") + (m.img && !m.pesan ? " ionly" : "") + '"><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
+    html += '<div class="cx-bub' + (m.img ? " cx-hasimg" : "") + (m.file ? " cx-hasfile" : "") + (m.lp ? " cx-haslp" : "") + (m.img && !m.pesan ? " ionly" : "") + '"' + (mine ? "" : ' style="--h:' + h + '"') + '><div class="cx-name" style="--h:' + h + '">' + esc(m.nama) + "</div>";
     if (m.replyTo) {
       var rp = m.replyTo.img && !m.replyTo.pesan ? (NOEMO ? "[Foto]" : "📷 Foto") : (m.replyTo.pesan || "");
       html += '<button type="button" class="cx-quote"' + (m.replyTo.id ? ' data-jump="' + esc(m.replyTo.id) + '"' : "") + "><b>" + esc(m.replyTo.nama) + "</b><span>" + esc(String(rp).substring(0, 90)) + "</span></button>";
@@ -758,20 +759,30 @@
   function fMime(f) { var m = String(f.m || "").split(";")[0]; if (f.k === "aud") return /^audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)$/.test(m) ? m : "audio/webm"; if (f.k === "vid") return /^video\/(mp4|webm|ogg|quicktime|3gpp|x-matroska)$/.test(m) ? m : "video/mp4"; return "application/octet-stream"; }
   function fTxt(m) { if (m.file && m.file.k === "aud") return (NOEMO ? "[Suara] " : "🎤 Pesan suara ") + fT(m.file.d); return m.file && m.file.k === "vid" ? (NOEMO ? "[Video]" : "🎬 Video") + (m.file.n ? " " + m.file.n : "") : (NOEMO ? "[Dokumen] " : "📄 ") + (m.file ? m.file.n : ""); }
   function fDur(d) { d = Math.round(+d || 0); if (!d) return ""; return Math.floor(d / 60) + ":" + ("0" + (d % 60)).slice(-2); }
-  function poster(f) {
+  function poster(f) {   /* ambil poster dari beberapa titik video, pilih yang paling terang (hindari frame hitam) */
     return new Promise(function (res) {
-      var u, v, done = false, fin = function (o) { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (e) { } try { v.removeAttribute("src"); v.load(); } catch (e) { } res(o || {}); };
+      var u, v, done = false, best = null, dur = 0, times = [], ti = 0;
+      var fin = function (o) { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (e) { } try { v.removeAttribute("src"); v.load(); } catch (e) { } res(o || {}); };
+      var out = function () { return best ? { th: best.th, w: best.w, h: best.h, d: dur } : { d: dur }; };
       try {
         u = URL.createObjectURL(f); v = document.createElement("video"); v.muted = true; v.preload = "metadata"; v.playsInline = true; v.setAttribute("playsinline", "");
-        v.onloadedmetadata = function () { var d = v.duration || 0; try { v.currentTime = Math.min(1, d / 3) || 0; } catch (e) { fin({ d: d }); } };
+        v.onloadedmetadata = function () {
+          dur = v.duration || 0; var d = isFinite(dur) && dur > 0 ? dur : 4;
+          times = [Math.min(1, d / 3), d * .2, d * .4, d * .6, d * .8]; ti = 0;
+          try { v.currentTime = times[0]; } catch (e) { fin({ d: dur }); }
+        };
         v.onseeked = function () {
           try {
-            var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return fin({ d: v.duration });
-            var sc = Math.min(1, 150 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
-            c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); fin({ th: c.toDataURL("image/jpeg", .5), w: w, h: h, d: v.duration });
-          } catch (e) { fin({ d: v.duration }); }
+            var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return fin({ d: dur });
+            var sc = Math.min(1, 150 / Math.max(w, h)), c = document.createElement("canvas"), cw = Math.max(1, Math.round(w * sc)), chh = Math.max(1, Math.round(h * sc));
+            c.width = cw; c.height = chh; var cx = c.getContext("2d"); cx.drawImage(v, 0, 0, cw, chh);
+            var px = cx.getImageData(0, 0, cw, chh).data, sum = 0, n = 0; for (var k = 0; k < px.length; k += 16) { sum += px[k] * .3 + px[k + 1] * .59 + px[k + 2] * .11; n++; }
+            var l = sum / Math.max(1, n); if (!best || l > best.l) best = { l: l, th: c.toDataURL("image/jpeg", .5), w: w, h: h };
+            if (l > 45 || ++ti >= times.length) return fin(out());
+            v.currentTime = times[ti];
+          } catch (e) { fin(out()); }
         };
-        v.onerror = function () { fin({}); }; setTimeout(function () { fin({}); }, 4500); v.src = u;
+        v.onerror = function () { fin(out()); }; setTimeout(function () { fin(out()); }, 7000); v.src = u;
       } catch (e) { fin({}); }
     });
   }
@@ -911,9 +922,9 @@
     o.innerHTML = '<button type="button" class="cx-rec-x" aria-label="Batalkan rekaman">' + ic("trash") + '</button><span class="cx-rec-dot"></span><span class="cx-rec-t">0:00</span><span class="cx-rec-h">Merekam…</span>' +
       '<button type="button" class="cx-rec-st" aria-label="Berhenti, lalu dengarkan dulu">' + ic("stop", "cx-fill") + '</button><button type="button" class="cx-rec-ok" aria-label="Kirim pesan suara">' + ic("send") + "</button>";
     host.appendChild(o); rec.ui = o;
-    o.querySelector(".cx-rec-x").addEventListener("click", function () { recStop(false); });
+    o.querySelector(".cx-rec-x").addEventListener("click", recAskDrop);
     o.querySelector(".cx-rec-st").addEventListener("click", recReview);
-    o.querySelector(".cx-rec-ok").addEventListener("click", function () { recStop(true); });
+    o.querySelector(".cx-rec-ok").addEventListener("click", recAskSend);
     rec.tm = setInterval(function () { var t = (Date.now() - rec.t0) / 1000; o.querySelector(".cx-rec-t").textContent = fT(t); if (t >= REC_MAX) recReview(); }, 250);
   }
   function recTracks(rec) { try { rec.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } }
@@ -934,6 +945,17 @@
     if (rec.phase !== "rec") return;
     rec.mode = "send"; recHalt(rec);
   }
+  function recAskSend() {
+    var rec = S.rec; if (!rec) return;
+    if (rec.phase === "rec") { rec.askSend = true; recReview(); return; }   /* berhenti dulu, tanya setelah pratinjau tampil */
+    if (rec.phase !== "review") return;
+    askBox({ ic: "mic", tone: "pri", title: "Kirim pesan suara?", text: "Pesan suara berdurasi " + fT(rec.dur) + " akan dikirim ke semua anggota grup.", ok: "Kirim", no: "Dengar dulu", onOk: function () { recStop(true); } });
+  }
+  function recAskDrop() {
+    var rec = S.rec; if (!rec) return; var t = rec.phase === "rec" ? (Date.now() - rec.t0) / 1000 : rec.dur;
+    if (t < 2) { recStop(false); return; }
+    askBox({ ic: "trash", tone: "dng", title: "Hapus rekaman?", text: "Rekaman " + fT(t) + " akan dibuang dan tidak dikirim.", ok: "Hapus", no: "Batal", onOk: function () { recStop(false); } });
+  }
   function recReview() { var rec = S.rec; if (!rec || rec.phase !== "rec") return; rec.mode = "review"; recHalt(rec); }
   function recDone(rec) {
     if (rec.fin || rec.mode === "drop") return; rec.fin = true;
@@ -943,6 +965,7 @@
     if (rec.blob.size > MAX_DOC) { toast("Rekaman terlalu besar"); recClose(rec); return; }
     if (rec.mode === "send") { recClose(rec); recSend(rec); return; }
     rec.phase = "review"; rec.fin = false; recReviewUI(rec);
+    if (rec.askSend) { rec.askSend = false; recAskSend(); }
   }
   function recSend(rec) {
     var mime = rec.mime2 || "audio/webm", ext = /mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm";
@@ -965,8 +988,8 @@
     function go() { ready = true; var pr = pa.play(); if (pr && pr.catch) pr.catch(function () { }); sync(); }
     pb.addEventListener("click", function () { if (!ready) { prepAudio(pa, go); pa.src = rec.url; return; } if (pa.paused) pa.play(); else pa.pause(); });
     o.querySelector(".cx-wave").addEventListener("click", function (e) { if (!ready) return; var r = this.getBoundingClientRect(); if (r.width) pa.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * dur(); });
-    o.querySelector(".cx-rec-x").addEventListener("click", function () { recStop(false); });
-    o.querySelector(".cx-rec-ok").addEventListener("click", function () { recStop(true); });
+    o.querySelector(".cx-rec-x").addEventListener("click", recAskDrop);
+    o.querySelector(".cx-rec-ok").addEventListener("click", recAskSend);
   }
   function rememberBlob(id, b) {
     S.blobs[id] = b; S.blobOrder = S.blobOrder.filter(function (k) { return k !== id; }); S.blobOrder.push(id);
@@ -1346,18 +1369,20 @@
       else if (a === "fsave") { if (S.blobs[id]) saveBlob(id); else dlFile(id, function () { saveBlob(id); }); }
       else if (a === "pin") { if (pinned) setPin(null); else ensureName(function () { setPin(m, id); toast("Pesan disematkan"); }); }
       else if (a === "edit") startEdit(id);
-      else if (a === "del") confirmBox("Hapus pesan ini?", "Pesan akan hilang untuk semua anggota grup.", "Hapus", function () { delMsg(id); });
+      else if (a === "del") confirmBox(m.file && m.file.k === "aud" ? "Hapus pesan suara?" : m.file ? "Hapus file ini?" : "Hapus pesan ini?", (m.file && m.file.k === "aud" ? "Pesan suara" : m.file ? "File" : "Pesan") + " akan hilang untuk semua anggota grup.", "Hapus", function () { delMsg(id); });
     });
   }
-  function confirmBox(title, text, okLabel, cb) {
+  function askBox(o) {
     closePop();
-    var panel = $("chatPanel"), sc = el("div", "cx-scrim"), d = el("div", "cx-dialog");
-    d.innerHTML = "<b>" + esc(title) + "</b><p>" + esc(text) + '</p><div class="cx-btns"><button type="button" class="cx-btn" data-n>Batal</button><button type="button" class="cx-btn dng" data-y>' + esc(okLabel) + "</button></div>";
+    var panel = $("chatPanel"), sc = el("div", "cx-scrim"), d = el("div", "cx-dialog cx-dlg2 " + (o.tone || "pri"));
+    d.setAttribute("role", "alertdialog");
+    d.innerHTML = '<span class="cx-dlg-ic">' + ic(o.ic || "alert") + "</span><b>" + esc(o.title) + "</b><p>" + esc(o.text) + '</p><div class="cx-btns"><button type="button" class="cx-btn" data-n>' + esc(o.no || "Batal") + '</button><button type="button" class="cx-btn ' + (o.tone === "dng" ? "dng" : "pri") + '" data-y>' + esc(o.ok) + "</button></div>";
     panel.appendChild(sc); panel.appendChild(d);
-    sc.addEventListener("click", closePop);
-    d.querySelector("[data-n]").addEventListener("click", closePop);
-    d.querySelector("[data-y]").addEventListener("click", function () { closePop(); cb(); });
+    var no = function () { closePop(); if (o.onNo) o.onNo(); };
+    sc.addEventListener("click", no); d.querySelector("[data-n]").addEventListener("click", no);
+    d.querySelector("[data-y]").addEventListener("click", function () { closePop(); o.onOk(); });
   }
+  function confirmBox(title, text, okLabel, cb) { askBox({ ic: "trash", tone: "dng", title: title, text: text, ok: okLabel, onOk: cb }); }
   function copyText(t) {
     var ok = function () { toast("Disalin"); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
