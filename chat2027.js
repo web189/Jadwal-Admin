@@ -71,6 +71,7 @@
     file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
     film: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
     play: '<path d="M7 4.5v15l13-7.5z"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2.6"/>',
     mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
     pause: '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>',
     clip: '<path d="m21 11-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2L9.9 16.9a1.8 1.8 0 0 1-2.6-2.6L15 6.6"/>'
@@ -837,6 +838,7 @@
   function audSync(id, node) {
     var n = node || S.nodes[id]; if (!n) return; var c = n.querySelector(".cx-fc.k-aud"); if (!c) return;
     var m = getMsg(id), cur = S.aud && S.aud.id === id ? S.aud : null, el = cur && cur.el;
+    if (el && el._fx) return;
     var tot = el && isFinite(el.duration) && el.duration > 0 ? el.duration : (m && m.file ? +m.file.d || 0 : 0), pct = el && tot ? el.currentTime / tot : 0;
     var bars = c.querySelectorAll(".cx-wave b"), k = Math.round(pct * bars.length);
     for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", i < k);
@@ -847,13 +849,26 @@
     if (!S.aud) return; var id = S.aud.id, u = S.aud.url; try { S.aud.el.pause(); } catch (e) { } S.aud = null;
     try { URL.revokeObjectURL(u); } catch (e) { } audSync(id);
   }
+  function prepAudio(el, go) {
+    el.preload = "auto";
+    var once = function () {
+      el.removeEventListener("loadedmetadata", once);
+      if (el.duration === Infinity) {
+        el._fx = 1; el.currentTime = 1e101;
+        var g = function () { el.removeEventListener("timeupdate", g); el.currentTime = 0; setTimeout(function () { el._fx = 0; go(); }, 30); };
+        el.addEventListener("timeupdate", g);
+      } else go();
+    };
+    el.addEventListener("loadedmetadata", once);
+  }
   function audPlay(id) {
     audStop(); var b = S.blobs[id]; if (!b) return;
-    var url = URL.createObjectURL(b), el = new Audio(url); S.aud = { id: id, el: el, url: url };
+    var url = URL.createObjectURL(b), el = new Audio(); S.aud = { id: id, el: el, url: url };
     el.addEventListener("timeupdate", function () { audSync(id); }); el.addEventListener("play", function () { audSync(id); }); el.addEventListener("pause", function () { audSync(id); });
-    el.addEventListener("ended", function () { audStop(); });
-    var pr = el.play(); if (pr && pr.catch) pr.catch(function () { toast("Pesan suara tidak bisa diputar di perangkat ini"); audStop(); });
-    audSync(id);
+    el.addEventListener("ended", function () { if (!el._fx) audStop(); });
+    el.addEventListener("error", function () { toast("Pesan suara tidak bisa diputar di perangkat ini"); audStop(); });
+    prepAudio(el, function () { var pr = el.play(); if (pr && pr.catch) pr.catch(function () { audStop(); }); audSync(id); });
+    el.src = url; audSync(id);
   }
   function audToggle(id) {
     var m = getMsg(id); if (!m || !m.file || S.up[id] || S.dl[id]) return;
@@ -864,8 +879,8 @@
   }
   function audSeek(id, e) {
     if (!S.aud || S.aud.id !== id) { audToggle(id); return; }
-    var w = e.target.closest(".cx-wave"), r = w.getBoundingClientRect(), t = S.aud.el.duration;
-    if (r.width && isFinite(t)) S.aud.el.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * t;
+    var w = e.target.closest(".cx-wave"), r = w.getBoundingClientRect(), mm = getMsg(id), t = isFinite(S.aud.el.duration) ? S.aud.el.duration : (mm && mm.file ? +mm.file.d || 0 : 0);
+    if (r.width && t > 0) S.aud.el.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * t;
   }
   var REC_MAX = 120;
   function recMime() { var c = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]; for (var i = 0; i < c.length; i++) { try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) { } } return ""; }
@@ -877,7 +892,7 @@
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
         var mime = recMime(), mr;
         try { mr = new MediaRecorder(st, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); } catch (e) { try { mr = new MediaRecorder(st); } catch (e2) { st.getTracks().forEach(function (t) { t.stop(); }); toast("Rekam suara tidak didukung"); return; } }
-        var rec = S.rec = { mr: mr, st: st, chunks: [], t0: Date.now(), mime: mr.mimeType || mime || "audio/webm", send: false, tm: 0 };
+        var rec = S.rec = { mr: mr, st: st, chunks: [], t0: Date.now(), mime: mr.mimeType || mime || "audio/webm", phase: "rec", mode: "", tm: 0 };
         mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
         mr.onstop = function () { recDone(rec); };
         mr.start(300); vib(10); recUI(rec);
@@ -886,28 +901,72 @@
       });
     });
   }
+  function waveHTML(seed) {
+    var sd = 0, h = ""; seed = String(seed); for (var q = 0; q < seed.length; q++) sd = (sd * 31 + seed.charCodeAt(q)) >>> 0;
+    for (var i = 0; i < 30; i++) { sd = (sd * 1103515245 + 12345) >>> 0; h += '<b style="height:' + (22 + (sd >>> 8) % 70) + '%"></b>'; }
+    return h;
+  }
   function recUI(rec) {
     var host = $("cxComposer"), o = el("div", "cx-rec");
-    o.innerHTML = '<button type="button" class="cx-rec-x" aria-label="Batalkan rekaman">' + ic("trash") + '</button><span class="cx-rec-dot"></span><span class="cx-rec-t">0:00</span><span class="cx-rec-h">Merekam…</span><button type="button" class="cx-rec-ok" aria-label="Kirim pesan suara">' + ic("send") + "</button>";
+    o.innerHTML = '<button type="button" class="cx-rec-x" aria-label="Batalkan rekaman">' + ic("trash") + '</button><span class="cx-rec-dot"></span><span class="cx-rec-t">0:00</span><span class="cx-rec-h">Merekam…</span>' +
+      '<button type="button" class="cx-rec-st" aria-label="Berhenti, lalu dengarkan dulu">' + ic("stop", "cx-fill") + '</button><button type="button" class="cx-rec-ok" aria-label="Kirim pesan suara">' + ic("send") + "</button>";
     host.appendChild(o); rec.ui = o;
     o.querySelector(".cx-rec-x").addEventListener("click", function () { recStop(false); });
+    o.querySelector(".cx-rec-st").addEventListener("click", recReview);
     o.querySelector(".cx-rec-ok").addEventListener("click", function () { recStop(true); });
-    rec.tm = setInterval(function () { var s = (Date.now() - rec.t0) / 1000; o.querySelector(".cx-rec-t").textContent = fT(s); if (s >= REC_MAX) recStop(true); }, 250);
+    rec.tm = setInterval(function () { var t = (Date.now() - rec.t0) / 1000; o.querySelector(".cx-rec-t").textContent = fT(t); if (t >= REC_MAX) recReview(); }, 250);
   }
-  function recStop(send) {
-    var rec = S.rec; if (!rec) return; S.rec = null; rec.send = !!send; clearInterval(rec.tm);
-    if (rec.ui) rec.ui.remove();
+  function recTracks(rec) { try { rec.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } }
+  function recClose(rec) {
+    if (S.rec === rec) S.rec = null; clearInterval(rec.tm); recTracks(rec); rec.fin = true;
+    if (rec.pa) { try { rec.pa.pause(); } catch (e) { } rec.pa = null; }
+    if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) { } rec.url = ""; }
+    if (rec.ui) { rec.ui.remove(); rec.ui = null; }
+  }
+  function recHalt(rec) {
+    clearInterval(rec.tm); rec.dur = (Date.now() - rec.t0) / 1000; rec.phase = "stopping"; recTracks(rec);
     try { if (rec.mr.state !== "inactive") rec.mr.stop(); else recDone(rec); } catch (e) { recDone(rec); }
-    try { rec.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
   }
+  function recStop(send) {   /* send=true: berhenti & kirim · send=false: batal (fase apa pun) */
+    var rec = S.rec; if (!rec) return;
+    if (rec.phase === "review") { recClose(rec); if (send) recSend(rec); return; }
+    if (!send) { rec.mode = "drop"; try { if (rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) { } recClose(rec); return; }
+    if (rec.phase !== "rec") return;
+    rec.mode = "send"; recHalt(rec);
+  }
+  function recReview() { var rec = S.rec; if (!rec || rec.phase !== "rec") return; rec.mode = "review"; recHalt(rec); }
   function recDone(rec) {
-    if (rec.done) return; rec.done = true;
-    var dur = (Date.now() - rec.t0) / 1000; if (!rec.send) return;
-    if (dur < 1 || !rec.chunks.length) { toast("Terlalu singkat — tahan lebih lama"); return; }
-    var mime = String(rec.mime || "audio/webm").split(";")[0], ext = /mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm";
-    var blob = new Blob(rec.chunks, { type: mime });
-    if (blob.size > MAX_DOC) { toast("Rekaman terlalu besar"); return; }
-    sendFile({ file: blob, name: "Pesan suara." + ext, kind: "aud", mime: mime, d: dur }, "");
+    if (rec.fin || rec.mode === "drop") return; rec.fin = true;
+    if (rec.dur < 1 || !rec.chunks.length) { toast("Terlalu singkat — rekam lebih lama"); recClose(rec); return; }
+    var mime = String(rec.mime || "audio/webm").split(";")[0];
+    rec.blob = new Blob(rec.chunks, { type: mime }); rec.mime2 = mime;
+    if (rec.blob.size > MAX_DOC) { toast("Rekaman terlalu besar"); recClose(rec); return; }
+    if (rec.mode === "send") { recClose(rec); recSend(rec); return; }
+    rec.phase = "review"; rec.fin = false; recReviewUI(rec);
+  }
+  function recSend(rec) {
+    var mime = rec.mime2 || "audio/webm", ext = /mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm";
+    sendFile({ file: rec.blob, name: "Pesan suara." + ext, kind: "aud", mime: mime, d: rec.dur }, "");
+  }
+  function recReviewUI(rec) {
+    var o = rec.ui; if (!o) return; o.classList.add("is-review");
+    o.innerHTML = '<button type="button" class="cx-rec-x" aria-label="Hapus rekaman">' + ic("trash") + '</button><button type="button" class="cx-rec-p" aria-label="Putar rekaman">' + ic("play", "cx-fill") + '</button>' +
+      '<div class="cx-awrap"><div class="cx-wave">' + waveHTML(rec.t0) + '</div><small class="cx-rec-d">' + fT(rec.dur) + '</small></div><button type="button" class="cx-rec-ok" aria-label="Kirim pesan suara">' + ic("send") + "</button>";
+    rec.url = URL.createObjectURL(rec.blob); var pa = rec.pa = new Audio(), ready = false;
+    var bars = o.querySelectorAll(".cx-wave b"), pb = o.querySelector(".cx-rec-p"), dt = o.querySelector(".cx-rec-d");
+    function dur() { return isFinite(pa.duration) && pa.duration > 0 ? pa.duration : rec.dur; }
+    function sync() {
+      if (pa._fx) return; var cur = pa.currentTime || 0, k = Math.round(cur / dur() * bars.length);
+      for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", i < k);
+      pb.innerHTML = !pa.paused ? ic("pause", "cx-fill") : ic("play", "cx-fill"); dt.textContent = cur > 0.05 ? fT(cur) + " / " + fT(rec.dur) : fT(rec.dur);
+    }
+    pa.addEventListener("timeupdate", sync); pa.addEventListener("play", sync); pa.addEventListener("pause", sync);
+    pa.addEventListener("ended", function () { if (pa._fx) return; pa.currentTime = 0; sync(); });
+    function go() { ready = true; var pr = pa.play(); if (pr && pr.catch) pr.catch(function () { }); sync(); }
+    pb.addEventListener("click", function () { if (!ready) { prepAudio(pa, go); pa.src = rec.url; return; } if (pa.paused) pa.play(); else pa.pause(); });
+    o.querySelector(".cx-wave").addEventListener("click", function (e) { if (!ready) return; var r = this.getBoundingClientRect(); if (r.width) pa.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * dur(); });
+    o.querySelector(".cx-rec-x").addEventListener("click", function () { recStop(false); });
+    o.querySelector(".cx-rec-ok").addEventListener("click", function () { recStop(true); });
   }
   function rememberBlob(id, b) {
     S.blobs[id] = b; S.blobOrder = S.blobOrder.filter(function (k) { return k !== id; }); S.blobOrder.push(id);

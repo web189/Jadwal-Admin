@@ -126,3 +126,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Kartu pesan suara: tombol putar/jeda, gelombang suara (ketuk untuk geser posisi), durasi. Diunduh saat diketuk, lalu diputar. Satu suara diputar sekali waktu.
 - Memakai jalur file yang sama (`chatFile`), jadi aturan Firebase TIDAK berubah dari v37cx08. Hapus otomatis 7 hari.
 - Butuh HTTPS (GitHub Pages sudah HTTPS) dan browser dengan MediaRecorder (Chrome 109 / Windows 7 didukung; perlu mikrofon).
+
+## v37cx11 — Pesan suara lengkap + latar chat bermotif
+- Rekam suara: tombol berhenti (kotak), tombol kirim langsung, tempat sampah untuk batal. Setelah berhenti masuk mode pratinjau: putar/jeda, gelombang suara yang bisa digeser, durasi, lalu kirim atau hapus. Otomatis berhenti ke pratinjau di 120 detik.
+- Perbaikan durasi webm dari MediaRecorder (durasi Infinity) agar geser posisi berfungsi.
+- Latar chat: pola ikon gudang tipis (kotak, truk, jam, papan tugas, chat, kalender, chip) satu ubin SVG 168px dalam mask, diwarnai aksen tema (opasitas ~8-10%). Statis, tanpa animasi, tidak ikut bergulir. Tetap tampil di mode lite (hanya kisi garis yang dimatikan di lite).
+- Aturan Firebase tidak berubah.
