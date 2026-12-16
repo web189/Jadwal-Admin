@@ -120,3 +120,9 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 - Penyebab paling mungkin "Gagal terkirim" pada file: aturan Firebase `chatFile` belum ditambahkan (server menolak tulis). Kini alasan tampil jelas di pesan: "Ditolak server (aturan chatFile)" atau "Koneksi terputus".
 - Ketuk pesan gagal sekarang mengirim ulang file yang sama (tanpa memilih ulang).
 - Ikon tombol lampir diganti dari ikon gambar menjadi ikon klip/file.
+
+## v37cx10 — Pesan suara (pengganti tombol ⚡ balasan cepat)
+- Tombol ⚡ diganti ikon mikrofon. Ketuk -> rekam (izin mikrofon diminta sekali) -> tombol tempat sampah = batal, tombol kirim = kirim. Maks 120 detik (~±360 KB, bitrate 24 kbps).
+- Kartu pesan suara: tombol putar/jeda, gelombang suara (ketuk untuk geser posisi), durasi. Diunduh saat diketuk, lalu diputar. Satu suara diputar sekali waktu.
+- Memakai jalur file yang sama (`chatFile`), jadi aturan Firebase TIDAK berubah dari v37cx08. Hapus otomatis 7 hari.
+- Butuh HTTPS (GitHub Pages sudah HTTPS) dan browser dengan MediaRecorder (Chrome 109 / Windows 7 didukung; perlu mikrofon).
