@@ -115,3 +115,8 @@ Kembalikan 6 file dari `_arsip-css-v34/` ke root, kembalikan `<link>` di index.h
 
   Aturan `chatGlobal` harus mengizinkan anak `file` (objek). Jika root sudah `.read/.write: true`, tidak perlu diubah.
 - Video: HP biasanya merekam 1080p (~10 MB per 10 dtk). Klip lebih besar dari 16 MB ditolak; kirim klip pendek atau link Drive.
+
+## v37cx09 — Perbaikan gagal kirim file
+- Penyebab paling mungkin "Gagal terkirim" pada file: aturan Firebase `chatFile` belum ditambahkan (server menolak tulis). Kini alasan tampil jelas di pesan: "Ditolak server (aturan chatFile)" atau "Koneksi terputus".
+- Ketuk pesan gagal sekarang mengirim ulang file yang sama (tanpa memilih ulang).
+- Ikon tombol lampir diganti dari ikon gambar menjadi ikon klip/file.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CHAT 2027 — "Chat Grup Real Time Sistem benyoriki.com"   (v37cx08 · NEXUS HUD)
+   CHAT 2027 — "Chat Grup Real Time Sistem benyoriki.com"   (v37cx09 · NEXUS HUD)
    --------------------------------------------------------------------------
    Redesain: antarmuka HUD futuristik yang SENADA dengan tema website:
      • Minggu 2026  -> palet Azure Night (navy-biru-violet, sama dengan ui-core.css)
@@ -12,7 +12,7 @@
    Ringan (Chrome 109 / Windows 7): semua gradien & bayangan statis, tanpa gambar/data-URI, tanpa
    blur kecuali di luar mode ringan (html.lite mematikan animasi dan kisi), tanpa :has / nesting.
    Animasi berulang: hanya cincin titik online (transform+opacity).
-   Pratinjau tautan (kartu .cx-lp / .cx-lpd) ditambahkan di v37cx08.
+   Pratinjau tautan (kartu .cx-lp / .cx-lpd) ditambahkan di v37cx09.
    Dimuat TERAKHIR. Class/ID/markup tidak berubah — logika di chat2027.js.
    ========================================================================== */
 
@@ -670,7 +670,7 @@ body.cc .mobile-badge.cx-bump { animation: cx-bump .38s cubic-bezier(.2, .9, .3,
 @keyframes cx-bump { 0% { transform: scale(.4); } 60% { transform: scale(1.28); } 100% { transform: scale(1); } }
 html.lite body.cc .mobile-badge.cx-bump { animation: none; }
 
-/* ---------- 16. DOKUMEN & VIDEO (v37cx08) ---------- */
+/* ---------- 16. DOKUMEN & VIDEO (v37cx09) ---------- */
 body.cc .cx-attach .cx-ico.v { background: linear-gradient(135deg, #ff7a8a, #d6336c); } body.cc .cx-attach .cx-ico.d { background: linear-gradient(135deg, #ffb347, #e8590c); }
 body.cc .cx-hasfile { min-width: min(250px, 100%); }
 body.cc .cx-fc { margin: 2px 0 4px; border-radius: 14px; overflow: hidden; background: rgba(127, 140, 190, .13); border: 1px solid var(--cx-line); }

@@ -177,7 +177,7 @@
      STATIS: ikon pada markup awal, nama, event
      ========================================================================== */
   function injectIcons() {
-    var map = { cxLogoIc: "chat", chatToggleBtn: "chat", cxSearchBtn: "search", cxMenuBtn: "more", cxExpandBtn: "expand", cxCloseBtn: "x", cxEmojiBtn: "smile", cxAttachBtn: "image", cxQuickBtn: "bolt", cxSend: "send", cxJump: "down", cxPinIc: "pin", cxReplyIc: "reply" };
+    var map = { cxLogoIc: "chat", chatToggleBtn: "chat", cxSearchBtn: "search", cxMenuBtn: "more", cxExpandBtn: "expand", cxCloseBtn: "x", cxEmojiBtn: "smile", cxAttachBtn: "clip", cxQuickBtn: "bolt", cxSend: "send", cxJump: "down", cxPinIc: "pin", cxReplyIc: "reply" };
     Object.keys(map).forEach(function (id) { var e = $(id); if (e && !e.querySelector("svg")) e.insertAdjacentHTML("afterbegin", ic(map[id])); });
     var sx = $("cxSearchClose"); if (sx && !sx.querySelector("svg")) sx.innerHTML = ic("x");
     var pu = $("cxPinX"); if (pu && !pu.querySelector("svg")) pu.innerHTML = ic("x");
@@ -509,7 +509,7 @@
     }
     var tick = !mine ? "" : (st === "ok" ? ic("check2") : (st === "failed" ? ic("alert") : ic("clock")));
     html += '<div class="cx-meta">' + (m.edited ? '<span class="cx-ed">diedit</span>' : "") + "<time>" + timeStr(m.waktu) + "</time>" + tick + "</div>";
-    if (st === "failed") html += '<button type="button" class="cx-retry" data-retry="' + esc(id) + '">Gagal terkirim · Ketuk untuk kirim ulang</button>';
+    if (st === "failed") html += '<button type="button" class="cx-retry" data-retry="' + esc(id) + '">' + (m._why ? esc(m._why) + " · " : "Gagal terkirim · ") + "Ketuk untuk kirim ulang</button>";
     html += "</div>";
     html += '<button type="button" class="cx-more" aria-label="Aksi pesan" tabindex="-1">' + ic("more", "cx-fill") + "</button>";
     html += '<span class="cx-swipe-ic">' + ic("reply") + "</span>";
@@ -862,18 +862,22 @@
     if (it.th) meta.t = it.th; if (it.w) { meta.w = it.w; meta.h = it.h; } if (it.d && isFinite(it.d)) meta.d = Math.round(it.d);
     var msg = { nama: S.me, pesan: caption.slice(0, 500), waktu: Date.now(), file: meta };
     if (rp) { if (!rp.img) delete rp.img; msg.replyTo = rp; }
-    rememberBlob(id, f); S.up[id] = { p: 0, abort: false };
-    S.pend[id] = Object.assign({ _st: "sending" }, msg);
+    rememberBlob(id, f);
+    S.pend[id] = Object.assign({ _st: "sending", _f: f, _msg2: msg }, msg);
     S.atBottom = true; render(); scrollBottom(true);
+    runUpload(id, f, msg, r);
+  }
+  function runUpload(id, f, msg, r) {
+    var n = msg.file.c; S.up[id] = { p: 0, abort: false }; fUI(id);
     upload(id, f, n, r).then(function () {
       if (S.up[id] && S.up[id].abort) throw new Error("abort");
       return window.firebaseSet(window.firebaseRef(window.db, "chatGlobal/" + id), msg);
     }).then(function () { delete S.up[id]; fUI(id); if (!S.rt) fallbackPollOnce(); }).catch(function (e) {
       var aborted = e && e.message === "abort"; delete S.up[id]; S.fdel[id] = 0; delFile(id);
       if (aborted) { delete S.pend[id]; delete S.blobs[id]; render(); toast("Pengiriman dibatalkan"); return; }
-      if (S.pend[id]) { S.pend[id]._st = "failed"; S.pend[id]._msg = null; S.pend[id]._fail = "file"; render(); }
-      var denied = e && /permission|denied/i.test(String(e.code || e.message || ""));
-      toast(denied ? "File ditolak server — cek aturan Firebase (chatFile)" : "File gagal terkirim");
+      var t = String(e && (e.code || e.message) || ""), denied = /permission|denied/i.test(t), why = denied ? "Ditolak server (aturan chatFile)" : /network|offline|timeout|disconnect|fetch/i.test(t) ? "Koneksi terputus" : "File gagal terkirim";
+      if (S.pend[id]) { S.pend[id]._st = "failed"; S.pend[id]._fail = "file"; S.pend[id]._why = why; render(); }
+      toast(denied ? "File ditolak server — tambahkan aturan Firebase untuk chatFile (lihat catatan)" : why + " · ketuk pesan untuk kirim ulang");
     });
   }
   function dlFile(id, then) {
@@ -1090,6 +1094,7 @@
   }
   function retry(id) {
     var m = S.pend[id]; if (!m) return;
+    if (m._fail === "file" && m._f) { var rr = raw(); if (!rr) { toast("Butuh koneksi internet"); return; } m._st = "sending"; m._why = ""; render(); runUpload(id, m._f, m._msg2, rr); return; }
     if (m._fail === "img" || m._fail === "file") { delete S.pend[id]; delete S.blobs[id]; render(); toast(m._fail === "file" ? "Pilih ulang filenya" : "Pilih ulang fotonya"); return; }
     if (m._msg) { m._st = "sending"; render(); writeMsg(id, m._msg); }
   }
